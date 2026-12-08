@@ -785,7 +785,7 @@ fun MissionShowcaseReel(
                                 color = tokens.accent,
                             )
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,,
+                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                                 contentDescription = null,
                                 tint = tokens.accent,
                                 modifier = Modifier.size(14.dp),
