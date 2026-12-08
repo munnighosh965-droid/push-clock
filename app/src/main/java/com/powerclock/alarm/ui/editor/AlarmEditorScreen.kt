@@ -299,7 +299,7 @@ private fun EditorMainPage(
         }
         Spacer(Modifier.height(16.dp))
 
-        SectionTitle("Volume & intensity")
+        SectionEyebrowHeader(eyebrow = "OUTPUT", title = "Volume & intensity")
         PowerCard(Modifier.fillMaxWidth()) {
             Column {
                 Text("Alarm volume: ${alarm.volumePercent}%")
