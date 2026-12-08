@@ -4,7 +4,7 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachPointerEvent
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -426,15 +426,17 @@ fun GlassSlider(
             .pointerInput(enabled, valueRange, steps) {
                 if (!enabled) return@pointerInput
                 val wPx = size.width.toFloat().coerceAtLeast(1f)
-                awaitEachPointerEvent {
+                awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     isPressed = true
-                    emitFraction(down.position.x / wPx)
                     var dragged = false
                     while (true) {
                         val event = awaitPointerEvent()
                         val ch = event.changes.firstOrNull { it.id == down.id } ?: break
                         if (!ch.pressed) {
+                            if (!dragged) {
+                                emitFraction(ch.position.x / wPx)
+                            }
                             isPressed = false
                             currentOnFinished?.invoke()
                             break
