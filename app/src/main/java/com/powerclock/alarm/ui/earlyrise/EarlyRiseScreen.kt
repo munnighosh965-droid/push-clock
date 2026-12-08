@@ -8,12 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +31,8 @@ import com.powerclock.alarm.ui.components.TimeFormat
 import com.powerclock.alarm.ui.editor.ToggleRow
 import com.powerclock.alarm.ui.glass.GlassButton
 import com.powerclock.alarm.ui.glass.GlassFilterChip
-import com.powerclock.alarm.ui.glass.GlassIconButton
+import com.powerclock.alarm.ui.scrolltide.SubpageHeader
+import com.powerclock.alarm.ui.theme.HudTypography
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -136,14 +133,12 @@ fun EarlyRiseScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp),
     ) {
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            GlassIconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-            }
-            Spacer(Modifier.width(10.dp))
-            Text("Early Rise Plan", style = MaterialTheme.typography.headlineSmall)
-        }
+        SubpageHeader(
+            eyebrow = "GRADUAL PROGRESSION",
+            headlinePrefix = "Early Rise ",
+            headlineItalic = "Plan",
+            onBack = onBack,
+        )
         Text(
             "Shift your wake time earlier gradually — a few minutes every few days — instead of one brutal jump. Power Clock only ever proposes a change; you confirm every step.",
             style = MaterialTheme.typography.bodyMedium,

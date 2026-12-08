@@ -43,19 +43,21 @@ class GlassPhysicsTest {
 
     @Test
     fun liquidGlassTokens_matchKitPalette() {
-        assertThat(GlassThemeTokens.Light.surface).isEqualTo(Color(0xFFDEDFE2))
-        assertThat(GlassThemeTokens.Dark.surface).isEqualTo(Color(0xFF17181C))
-        assertThat(GlassThemeTokens.Light.accent).isEqualTo(Color(0xFF3291FF))
-        assertThat(GlassThemeTokens.Dark.accent).isEqualTo(Color(0xFF3291FF))
+        assertThat(GlassThemeTokens.Light.stage).isEqualTo(Color(0xFFEFE9DF))
+        assertThat(GlassThemeTokens.Light.surface).isEqualTo(Color(0xFFE4DDD1))
+        assertThat(GlassThemeTokens.Dark.stage).isEqualTo(Color(0xFF05070C))
+        assertThat(GlassThemeTokens.Dark.surface).isEqualTo(Color(0xFF0D111A))
+        assertThat(GlassThemeTokens.Light.accent).isEqualTo(Color(0xFF0A66D6))
+        assertThat(GlassThemeTokens.Dark.accent).isEqualTo(Color(0xFF3B93FF))
     }
 
     @Test
     fun cardPresets_applyExpectedTintAndSaturation() {
         val light = GlassPresets.card(GlassThemeTokens.Light)
         val dark = GlassPresets.card(GlassThemeTokens.Dark)
-        assertThat(light.tintAlpha).isWithin(0.001f).of(0.85f)
-        assertThat(dark.tintAlpha).isWithin(0.001f).of(0.62f)
+        assertThat(light.tintAlpha).isWithin(0.001f).of(0.86f)
+        assertThat(dark.tintAlpha).isWithin(0.001f).of(0.68f)
         assertThat(light.saturation).isWithin(0.001f).of(1.5f)
-        assertThat(dark.borderAlpha).isWithin(0.001f).of(0.45f)
+        assertThat(dark.borderAlpha).isWithin(0.001f).of(0.34f)
     }
 }

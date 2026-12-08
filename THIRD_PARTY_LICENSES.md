@@ -16,6 +16,8 @@ below.
 | ZXing ("Zebra Crossing") core | ZXing authors | Apache License 2.0 |
 | Sora typeface (`res/font/sora_*.ttf`) | Jonathan Barnabé / Sora Project Authors | SIL Open Font License 1.1 |
 | Inter typeface (`res/font/inter_*.ttf`) | The Inter Project Authors | SIL Open Font License 1.1 |
+| Instrument Serif typeface (`res/font/instrument_serif_*.ttf`) | Instrument / Instrument Serif Project Authors | SIL Open Font License 1.1 |
+| JetBrains Mono typeface (`res/font/jetbrains_mono_*.ttf`) | JetBrains s.r.o. | SIL Open Font License 1.1 |
 | Liquid Glass UI shader, optics & spring physics (`bilalgursen/liquid-glass`) | Bilal Abdullah Gürşen | MIT License |
 | JUnit 4 (tests only) | JUnit contributors | Eclipse Public License 1.0 |
 | Google Truth (tests only) | Google LLC | Apache License 2.0 |
@@ -44,13 +46,14 @@ The OFL permits bundling and redistribution inside an application, including
 commercially, provided the fonts themselves are not sold on their own and the
 copyright notice is retained.
 
-Both families were built from the official Google Fonts sources; the static
-weights shipped here (Sora Regular/SemiBold/Bold, Inter Regular/Medium/
-SemiBold) were instanced from the upstream variable fonts without any
-modification to the outlines:
+The static and bundled font weights shipped here (`Sora`, `Inter`, `Instrument Serif`,
+and `JetBrains Mono`) were obtained directly from upstream open-source Google Fonts /
+JetBrains repositories without modification:
 
 - `https://github.com/google/fonts/blob/main/ofl/sora/Sora%5Bwght%5D.ttf`
 - `https://github.com/google/fonts/blob/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf`
+- `https://github.com/google/fonts/tree/main/ofl/instrumentserif`
+- `https://github.com/JetBrains/JetBrainsMono`
 
 ## Model provenance
 

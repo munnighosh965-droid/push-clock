@@ -413,7 +413,7 @@ fun GlassCard(
     modifier: Modifier = Modifier,
     tintAlpha: Float? = null,
     blurDp: Float = 6f,
-    cornerRadius: Dp = 24.dp,
+    cornerRadius: Dp = 28.dp,
     backdrop: GlassBackdropSource? = LocalStageBackdrop.current,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,

@@ -44,7 +44,6 @@ import com.powerclock.alarm.domain.model.Alarm
 import com.powerclock.alarm.domain.model.MissionConfig
 import com.powerclock.alarm.domain.model.MissionType
 import com.powerclock.alarm.ui.components.PowerCard
-import com.powerclock.alarm.ui.components.SectionTitle
 import com.powerclock.alarm.ui.components.TimeFormat
 import com.powerclock.alarm.ui.glass.GlassButton
 import com.powerclock.alarm.ui.glass.GlassFilterChip
@@ -53,6 +52,9 @@ import com.powerclock.alarm.ui.glass.GlassOutlinedButton
 import com.powerclock.alarm.ui.glass.GlassSlider
 import com.powerclock.alarm.ui.glass.GlassSwitch
 import com.powerclock.alarm.ui.home.missionShortName
+import com.powerclock.alarm.ui.scrolltide.SectionEyebrowHeader
+import com.powerclock.alarm.ui.scrolltide.SubpageHeader
+import com.powerclock.alarm.ui.theme.HudTypography
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
@@ -193,26 +195,21 @@ private fun EditorMainPage(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp),
     ) {
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            GlassIconButton(onClick = onClose) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Close editor")
-            }
-            Spacer(Modifier.width(10.dp))
-            Text(
-                if (alarm.id == 0L) "New alarm" else "Edit alarm",
-                style = MaterialTheme.typography.headlineSmall,
-            )
-        }
-        Spacer(Modifier.height(8.dp))
+        SubpageHeader(
+            eyebrow = "DISPATCH EDITOR",
+            headlinePrefix = if (alarm.id == 0L) "New " else "Edit ",
+            headlineItalic = "alarm",
+            onBack = onClose,
+        )
 
         PowerCard(Modifier.fillMaxWidth()) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 TimePicker(state = timeState)
                 state.nextTriggerPreview?.let {
+                    Spacer(Modifier.height(4.dp))
                     Text(
-                        "Will ring ${TimeFormat.nextAlarm(it)}",
-                        style = MaterialTheme.typography.titleSmall,
+                        "WILL RING // ${TimeFormat.nextAlarm(it).uppercase()}",
+                        style = HudTypography.readout,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
@@ -220,14 +217,14 @@ private fun EditorMainPage(
         }
         Spacer(Modifier.height(16.dp))
 
-        SectionTitle("Repeat")
+        SectionEyebrowHeader(eyebrow = "CADENCE", title = "Repeat")
         WeekdaySelector(
             mask = alarm.repeatDaysMask,
             onMaskChange = { mask -> viewModel.update { it.copy(repeatDaysMask = mask) } },
         )
         Spacer(Modifier.height(16.dp))
 
-        SectionTitle("Label")
+        SectionEyebrowHeader(eyebrow = "TAG", title = "Label")
         OutlinedTextField(
             value = alarm.label,
             onValueChange = { v -> viewModel.update { it.copy(label = v.take(60)) } },
@@ -237,7 +234,7 @@ private fun EditorMainPage(
         )
         Spacer(Modifier.height(16.dp))
 
-        SectionTitle("Wake-up missions")
+        SectionEyebrowHeader(eyebrow = "DISMISSAL", title = "Wake-up missions")
         MissionStackEditor(
             missions = state.missions,
             cannotExercise = state.cannotExercise,
@@ -263,7 +260,7 @@ private fun EditorMainPage(
         }
         Spacer(Modifier.height(16.dp))
 
-        SectionTitle("Sound")
+        SectionEyebrowHeader(eyebrow = "AUDIO ENGINE", title = "Sound")
         PowerCard(Modifier.fillMaxWidth()) {
             Column {
                 Text(

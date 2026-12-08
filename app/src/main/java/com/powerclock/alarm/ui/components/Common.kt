@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -80,14 +84,18 @@ fun Wordmark(
             style = if (big) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,
-            letterSpacing = 3.sp,
+            letterSpacing = 2.6.sp,
+            maxLines = 1,
+            softWrap = false,
         )
         Text(
             " CLOCK",
             style = if (big) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = tokens.accent,
-            letterSpacing = 3.sp,
+            letterSpacing = 2.6.sp,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }
@@ -143,43 +151,53 @@ fun WeekDots(results: List<WakeStats.DayResult>, modifier: Modifier = Modifier) 
     val tokens = LocalGlassTokens.current
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         results.forEach { r ->
-            val (color, letter) = when (r) {
-                WakeStats.DayResult.SUCCESS -> tokens.success to "✓"
-                WakeStats.DayResult.EMERGENCY -> tokens.accent to "E"
-                WakeStats.DayResult.MISSED -> tokens.destructive to "×"
-                WakeStats.DayResult.NO_ALARM -> tokens.well to "·"
+            val color = when (r) {
+                WakeStats.DayResult.SUCCESS -> tokens.success
+                WakeStats.DayResult.EMERGENCY -> tokens.accent
+                WakeStats.DayResult.MISSED -> tokens.destructive
+                WakeStats.DayResult.NO_ALARM -> tokens.well
             }
             Box(
                 modifier = Modifier
-                    .size(28.dp)
+                    .size(30.dp)
                     .clip(CircleShape)
                     .background(
                         if (r == WakeStats.DayResult.NO_ALARM) {
                             tokens.well
                         } else {
-                            color.copy(alpha = 0.20f)
+                            color.copy(alpha = 0.18f)
                         },
                     )
                     .border(
                         width = 0.75.dp,
                         color = if (r == WakeStats.DayResult.NO_ALARM) {
-                            tokens.cardBorderColor.copy(alpha = 0.14f)
+                            tokens.cardBorderColor.copy(alpha = 0.16f)
                         } else {
-                            color.copy(alpha = 0.45f)
+                            color.copy(alpha = 0.48f)
                         },
                         shape = CircleShape,
                     ),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    letter,
-                    color = if (r == WakeStats.DayResult.NO_ALARM) {
-                        tokens.textMuted
-                    } else {
-                        color
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                )
+                when (r) {
+                    WakeStats.DayResult.SUCCESS -> Icon(
+                        imageVector = Icons.Filled.Check,
+                        contentDescription = "Completed",
+                        tint = color,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    WakeStats.DayResult.MISSED -> Icon(
+                        imageVector = Icons.Filled.Close,
+                        contentDescription = "Missed",
+                        tint = color,
+                        modifier = Modifier.size(15.dp),
+                    )
+                    else -> Text(
+                        text = if (r == WakeStats.DayResult.EMERGENCY) "E" else "·",
+                        color = if (r == WakeStats.DayResult.NO_ALARM) tokens.textMuted else color,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
             }
         }
     }

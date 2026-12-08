@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.sp
 import com.powerclock.alarm.R
 
@@ -23,6 +24,18 @@ val Inter = FontFamily(
     Font(R.font.inter_regular, FontWeight.Normal),
     Font(R.font.inter_medium, FontWeight.Medium),
     Font(R.font.inter_semibold, FontWeight.SemiBold),
+)
+
+/** Editorial italic serif used for single emphasized display words (Scrolltide style). */
+val InstrumentSerif = FontFamily(
+    Font(R.font.instrument_serif_regular, FontWeight.Normal, FontStyle.Normal),
+    Font(R.font.instrument_serif_italic, FontWeight.Normal, FontStyle.Italic),
+)
+
+/** Technical monospace with tabular figures for live telemetry readouts and HUD pills. */
+val JetBrainsMono = FontFamily(
+    Font(R.font.jetbrains_mono_regular, FontWeight.Normal),
+    Font(R.font.jetbrains_mono_medium, FontWeight.Medium),
 )
 
 /**
@@ -128,3 +141,33 @@ val PowerTypography = Typography(
         letterSpacing = 0.4.sp,
     ),
 )
+
+/** Scrolltide HUD monospace typography tokens with fixed-width tabular numerals. */
+object HudTypography {
+    val eyebrow = TextStyle(
+        fontFamily = JetBrainsMono,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        fontWeight = FontWeight.Medium,
+        letterSpacing = 1.6.sp,
+        fontFeatureSettings = TABULAR_FIGURES,
+    )
+
+    val readout = TextStyle(
+        fontFamily = JetBrainsMono,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        fontWeight = FontWeight.Normal,
+        letterSpacing = 0.8.sp,
+        fontFeatureSettings = TABULAR_FIGURES,
+    )
+
+    val metric = TextStyle(
+        fontFamily = JetBrainsMono,
+        fontSize = 22.sp,
+        lineHeight = 26.sp,
+        fontWeight = FontWeight.Medium,
+        letterSpacing = (-0.4).sp,
+        fontFeatureSettings = TABULAR_FIGURES,
+    )
+}

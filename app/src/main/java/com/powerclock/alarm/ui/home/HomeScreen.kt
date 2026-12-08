@@ -1,9 +1,6 @@
 package com.powerclock.alarm.ui.home
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateIntAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,12 +9,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,17 +26,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import com.powerclock.alarm.alarmengine.AlarmScheduler
 import com.powerclock.alarm.data.prefs.SettingsRepository
 import com.powerclock.alarm.data.prefs.UserSettings
@@ -49,13 +50,21 @@ import com.powerclock.alarm.domain.stats.WakeStats
 import com.powerclock.alarm.ui.components.AnimatedClockText
 import com.powerclock.alarm.ui.components.HeroClock
 import com.powerclock.alarm.ui.components.PowerCard
-import com.powerclock.alarm.ui.components.RevealOnAppear
 import com.powerclock.alarm.ui.components.TimeFormat
 import com.powerclock.alarm.ui.components.WeekDots
 import com.powerclock.alarm.ui.components.Wordmark
 import com.powerclock.alarm.ui.components.rememberReducedMotion
 import com.powerclock.alarm.ui.glass.GlassButton
 import com.powerclock.alarm.ui.glass.GlassSwitch
+import com.powerclock.alarm.ui.glass.LocalGlassTokens
+import com.powerclock.alarm.ui.scrolltide.DrawnWakeTrajectoryCard
+import com.powerclock.alarm.ui.scrolltide.EditorialHeadline
+import com.powerclock.alarm.ui.scrolltide.HudTelemetryPill
+import com.powerclock.alarm.ui.scrolltide.MissionShowcaseReel
+import com.powerclock.alarm.ui.scrolltide.ParallaxHeroStage
+import com.powerclock.alarm.ui.scrolltide.ScrolltideRevealBox
+import com.powerclock.alarm.ui.scrolltide.SectionEyebrowHeader
+import com.powerclock.alarm.ui.theme.HudTypography
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
@@ -130,83 +139,177 @@ fun HomeScreen(
         }
     }
     val reduceMotion = rememberReducedMotion(state.settings.reduceMotion)
+    val tokens = LocalGlassTokens.current
+    val density = LocalDensity.current
+    val scrollJumpPx = with(density) { 420.dp.roundToPx() }
+    val scrollState = rememberScrollState()
+    val scope = rememberCoroutineScope()
+
+    val greetingName = state.settings.name.ifBlank { "there" }
+    val greeting = when (now.hour) {
+        in 5..11 -> "GOOD MORNING"
+        in 12..17 -> "GOOD AFTERNOON"
+        in 18..22 -> "GOOD EVENING"
+        else -> "REST WELL"
+    }
+    val next = state.nextAlarm
+    val trigger = state.nextTrigger
 
     Column(
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp),
+        modifier = modifier.verticalScroll(scrollState),
     ) {
-        Spacer(Modifier.height(16.dp))
-        RevealOnAppear(reduceMotion = reduceMotion) { Wordmark(reduceMotion = reduceMotion) }
-        Spacer(Modifier.height(12.dp))
-
-        val greetingName = state.settings.name.ifBlank { "there" }
-        val greeting = when (now.hour) {
-            in 5..11 -> "Good morning"
-            in 12..17 -> "Good afternoon"
-            in 18..22 -> "Good evening"
-            else -> "Rest well"
-        }
-        RevealOnAppear(
+        // Above-the-fold Scrolltide Parallax Hero Stage (parts horizon rings on scroll)
+        ParallaxHeroStage(
+            scrollState = scrollState,
             reduceMotion = reduceMotion,
-            delayMillis = 90,
-            modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Wordmark(
+                        reduceMotion = reduceMotion,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    HudTelemetryPill(
+                        text = if (next != null && trigger != null) {
+                            "ARMED · ${TimeFormat.hourMinute(next.hour, next.minute)}"
+                        } else {
+                            "STANDBY"
+                        },
+                        active = trigger != null,
+                        dotColor = if (trigger != null) tokens.success else tokens.accent,
+                    )
+                }
+
+                Spacer(Modifier.height(14.dp))
                 Text(
-                    "$greeting, $greetingName",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = "$greeting, ${greetingName.uppercase()}",
+                    style = HudTypography.eyebrow,
+                    color = tokens.textMuted,
+                    textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(14.dp))
-                HeroClock(now = now, reduceMotion = reduceMotion)
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(2.dp))
+                EditorialHeadline(
+                    prefix = "Wake. Move. ",
+                    italicWord = "Win.",
+                    style = MaterialTheme.typography.headlineMedium,
+                    textAlign = TextAlign.Center,
+                )
+
+                Spacer(Modifier.height(10.dp))
+                HeroClock(
+                    now = now,
+                    reduceMotion = reduceMotion,
+                    diameter = 184.dp,
+                )
+                Spacer(Modifier.height(8.dp))
                 AnimatedClockText(time = now, reduceMotion = reduceMotion)
                 Text(
-                    TimeFormat.fullDate(now),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = TimeFormat.fullDate(now),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = tokens.textMuted,
                 )
+
+                Spacer(Modifier.height(16.dp))
+                GlassButton(
+                    onClick = onCreateAlarm,
+                    reduceMotion = reduceMotion,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .sizeIn(minHeight = 56.dp),
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Set alarm", style = MaterialTheme.typography.labelLarge)
+                }
+
+                Spacer(Modifier.height(6.dp))
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            scrollState.animateScrollTo(scrollState.value + scrollJumpPx)
+                        }
+                    },
+                ) {
+                    Text(
+                        text = "SCROLL FOR TRAJECTORY & MISSIONS",
+                        style = HudTypography.eyebrow,
+                        color = tokens.textMuted,
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Icon(
+                        imageVector = Icons.Filled.KeyboardArrowDown,
+                        contentDescription = "Scroll down",
+                        tint = tokens.accent,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
         }
-        Spacer(Modifier.height(24.dp))
 
-        RevealOnAppear(reduceMotion = reduceMotion, delayMillis = 180) {
-            PowerCard(modifier = Modifier.fillMaxWidth()) {
+        Spacer(Modifier.height(12.dp))
+
+        // Card 1: Next Alarm telemetry + quick toggle
+        ScrolltideRevealBox(
+            reduceMotion = reduceMotion,
+            delayMillis = 120,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+        ) {
+            PowerCard(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = if (state.alarms.isNotEmpty()) onOpenAlarms else onCreateAlarm,
+            ) {
                 Column {
-                    val next = state.nextAlarm
-                    val trigger = state.nextTrigger
                     if (next != null && trigger != null) {
-                        Text(
-                            "Next alarm ${TimeFormat.countdown(now, trigger)}",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Spacer(Modifier.height(4.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "NEXT ALARM // ${TimeFormat.countdown(now, trigger).uppercase()}",
+                                style = HudTypography.eyebrow,
+                                color = tokens.accent,
+                            )
+                            HudTelemetryPill(
+                                text = TimeFormat.hourMinute(next.hour, next.minute),
+                                active = next.enabled,
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    TimeFormat.nextAlarm(trigger),
+                                    text = TimeFormat.nextAlarm(trigger),
                                     style = MaterialTheme.typography.headlineSmall,
                                 )
                                 val missions = next.missions
                                 Text(
-                                    if (missions.isEmpty()) {
+                                    text = if (missions.isEmpty()) {
                                         "Mission: Squats (added automatically)"
                                     } else {
                                         "Mission: " + missions.joinToString(" → ") { missionShortName(it.type.name) }
                                     },
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = tokens.textMuted,
                                 )
                                 if (next.label.isNotBlank()) {
                                     Text(
-                                        next.label,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        text = next.label,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = tokens.accentDeep,
                                     )
                                 }
                             }
@@ -220,121 +323,136 @@ fun HomeScreen(
                             )
                         }
                     } else {
+                        Text("NEXT DISPATCH // UNSET", style = HudTypography.eyebrow, color = tokens.accent)
+                        Spacer(Modifier.height(4.dp))
                         Text("No alarms scheduled", style = MaterialTheme.typography.headlineSmall)
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "Set your first Power Clock alarm and win tomorrow morning.",
+                            text = "Set your first Power Clock alarm and win tomorrow morning.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = tokens.textMuted,
                         )
                     }
                 }
             }
         }
+
         Spacer(Modifier.height(16.dp))
 
-        RevealOnAppear(reduceMotion = reduceMotion, delayMillis = 260) {
-            GlassButton(
-                onClick = onCreateAlarm,
+        // Card 2: Scrolltide Self-Drawing Wake Trajectory Path + Telemetry Metrics
+        ScrolltideRevealBox(
+            reduceMotion = reduceMotion,
+            delayMillis = 180,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+        ) {
+            DrawnWakeTrajectoryCard(
+                scrollState = scrollState,
+                nextAlarm = next,
+                nextTrigger = trigger,
+                powerScore = state.stats.powerScore,
+                streakDays = state.stats.currentStreak,
+                onTimePct = (state.stats.onTimeRate30d * 100).toInt(),
                 reduceMotion = reduceMotion,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .sizeIn(minHeight = 56.dp),
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text("Set alarm", style = MaterialTheme.typography.labelLarge)
-            }
+            )
         }
+
         Spacer(Modifier.height(16.dp))
 
-        RevealOnAppear(reduceMotion = reduceMotion, delayMillis = 340) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PowerCard(modifier = Modifier.weight(1f)) {
-                    Column {
-                        CountUpNumber(
-                            value = state.stats.currentStreak,
-                            reduceMotion = reduceMotion,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            if (state.stats.currentStreak == 1) "day streak" else "days streak",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                PowerCard(modifier = Modifier.weight(1f)) {
-                    Column {
-                        CountUpNumber(
-                            value = state.stats.powerScore,
-                            reduceMotion = reduceMotion,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                        Text(
-                            "Power Score",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(16.dp))
-
-        RevealOnAppear(reduceMotion = reduceMotion, delayMillis = 420) {
+        // Card 3: Last 7 Days Habit Signal
+        ScrolltideRevealBox(
+            reduceMotion = reduceMotion,
+            delayMillis = 220,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+        ) {
             PowerCard(modifier = Modifier.fillMaxWidth()) {
                 Column {
-                    Text("Last 7 days", style = MaterialTheme.typography.titleMedium)
+                    SectionEyebrowHeader(
+                        eyebrow = "CONSISTENCY SIGNAL",
+                        title = "Last 7 days",
+                        trailingTag = "${state.stats.wakes7d} WAKES",
+                    )
                     Spacer(Modifier.height(10.dp))
                     WeekDots(state.stats.last7Days)
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
+
+        Spacer(Modifier.height(18.dp))
+
+        // Section 4: Sideways Snapping Wake Mission Showcase Reel
+        ScrolltideRevealBox(
+            reduceMotion = reduceMotion,
+            delayMillis = 260,
+        ) {
+            MissionShowcaseReel(
+                onPickMission = onCreateAlarm,
+                reduceMotion = reduceMotion,
+            )
+        }
 
         if (state.settings.bedtimeReminderEnabled) {
-            RevealOnAppear(reduceMotion = reduceMotion, delayMillis = 500) {
+            Spacer(Modifier.height(16.dp))
+            ScrolltideRevealBox(
+                reduceMotion = reduceMotion,
+                delayMillis = 300,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+            ) {
                 PowerCard(modifier = Modifier.fillMaxWidth()) {
                     Column {
+                        Text(
+                            text = "BEDTIME WINDOW",
+                            style = HudTypography.eyebrow,
+                            color = tokens.accent,
+                        )
+                        Spacer(Modifier.height(4.dp))
                         Text("Bedtime reminder", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Tonight at ${TimeFormat.minutesAsClock(state.settings.bedtimeMinutes)} — winding down early makes the mission easier.",
+                            text = "Tonight at ${TimeFormat.minutesAsClock(state.settings.bedtimeMinutes)} — winding down early makes the mission easier.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = tokens.textMuted,
                         )
                     }
                 }
             }
-            Spacer(Modifier.height(16.dp))
         }
 
         if (state.alarms.isNotEmpty()) {
-            TextButton(onClick = onOpenAlarms) {
-                Text("See all ${state.alarms.size} alarms")
-            }
+            Spacer(Modifier.height(8.dp))
+            BoxWithClickableFooter(
+                count = state.alarms.size,
+                onOpenAlarms = onOpenAlarms,
+            )
         }
-        Spacer(Modifier.navigationBarsPadding().height(104.dp))
+
+        Spacer(Modifier.navigationBarsPadding().height(112.dp))
     }
 }
 
-/** Dashboard stat that counts up to its value the first time it appears. */
 @Composable
-private fun CountUpNumber(
-    value: Int,
-    reduceMotion: Boolean,
-    color: Color,
+private fun BoxWithClickableFooter(
+    count: Int,
+    onOpenAlarms: () -> Unit,
 ) {
-    val shown by animateIntAsState(
-        targetValue = value,
-        animationSpec = if (reduceMotion) snap() else tween(900, easing = FastOutSlowInEasing),
-        label = "countUp",
-    )
-    Text(
-        "$shown",
-        style = MaterialTheme.typography.headlineLarge,
-        color = color,
-    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+            .clickable(onClick = onOpenAlarms),
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        TextButton(onClick = onOpenAlarms) {
+            Text(
+                text = "See all $count alarms",
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+    }
 }
 
 internal fun missionShortName(name: String): String = when (name) {

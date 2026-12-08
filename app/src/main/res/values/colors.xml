@@ -1,8 +1,8 @@
 <resources>
-    <color name="obsidian">#121315</color>
-    <color name="graphite">#17181C</color>
-    <color name="champagne">#3291FF</color>
-    <color name="platinum">#7CB0FF</color>
-    <color name="ivory">#F5F5F7</color>
-    <color name="alert_red">#FF4245</color>
+    <color name="obsidian">#05070C</color>
+    <color name="graphite">#0D111A</color>
+    <color name="champagne">#3B93FF</color>
+    <color name="platinum">#8CC2FF</color>
+    <color name="ivory">#F5F2EB</color>
+    <color name="alert_red">#FF4548</color>
 </resources>

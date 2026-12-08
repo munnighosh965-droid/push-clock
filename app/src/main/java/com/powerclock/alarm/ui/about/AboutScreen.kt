@@ -1,29 +1,24 @@
 package com.powerclock.alarm.ui.about
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.powerclock.alarm.BuildConfig
 import com.powerclock.alarm.ui.components.PowerCard
-import com.powerclock.alarm.ui.components.SectionTitle
 import com.powerclock.alarm.ui.components.Wordmark
-import com.powerclock.alarm.ui.glass.GlassIconButton
+import com.powerclock.alarm.ui.scrolltide.SectionEyebrowHeader
+import com.powerclock.alarm.ui.scrolltide.SubpageHeader
+import com.powerclock.alarm.ui.theme.HudTypography
 
 private data class License(val library: String, val license: String)
 
@@ -35,6 +30,7 @@ private val LICENSES = listOf(
     License("MediaPipe Tasks Vision (Pose Landmarker) — Google", "Apache License 2.0"),
     License("Pose Landmarker Lite model (pose_landmarker_lite.task) — Google", "Apache License 2.0"),
     License("ZXing (\"Zebra Crossing\") core — ZXing authors", "Apache License 2.0"),
+    License("Sora, Inter, Instrument Serif, & JetBrains Mono typefaces", "SIL Open Font License 1.1"),
     License("Liquid Glass UI shader & spring physics (ported to Jetpack Compose/AGSL from bilalgursen/liquid-glass)", "MIT License"),
 )
 
@@ -46,26 +42,23 @@ fun AboutScreen(onBack: () -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp),
     ) {
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            GlassIconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-            }
-            Spacer(Modifier.width(10.dp))
-            Text("About", style = MaterialTheme.typography.headlineSmall)
-        }
-        Spacer(Modifier.height(16.dp))
+        SubpageHeader(
+            eyebrow = "POWER CLOCK // SYSTEM",
+            headlinePrefix = "About & ",
+            headlineItalic = "licenses",
+            onBack = onBack,
+        )
 
         Wordmark(big = true)
         Text(
             "WAKE. MOVE. WIN.",
-            style = MaterialTheme.typography.titleMedium,
+            style = HudTypography.eyebrow,
             color = MaterialTheme.colorScheme.secondary,
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
-            "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-            style = MaterialTheme.typography.bodyMedium,
+            "BUILD ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+            style = HudTypography.readout,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(16.dp))
@@ -90,7 +83,10 @@ fun AboutScreen(onBack: () -> Unit) {
             )
         }
 
-        SectionTitle("Open-source licenses")
+        SectionEyebrowHeader(
+            eyebrow = "OPEN SOURCE",
+            title = "Third-party licenses",
+        )
         LICENSES.forEach { entry ->
             PowerCard(
                 Modifier

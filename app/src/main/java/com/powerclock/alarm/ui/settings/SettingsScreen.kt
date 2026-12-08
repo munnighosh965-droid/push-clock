@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -25,19 +26,24 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.powerclock.alarm.BuildConfig
 import com.powerclock.alarm.alarmengine.AlarmScheduler
 import com.powerclock.alarm.data.prefs.SettingsRepository
 import com.powerclock.alarm.data.prefs.ThemeMode
 import com.powerclock.alarm.data.prefs.UserSettings
 import com.powerclock.alarm.ui.components.PowerCard
-import com.powerclock.alarm.ui.components.SectionTitle
 import com.powerclock.alarm.ui.components.rememberReducedMotion
 import com.powerclock.alarm.ui.editor.ToggleRow
 import com.powerclock.alarm.ui.glass.GlassButton
 import com.powerclock.alarm.ui.glass.GlassFilterChip
 import com.powerclock.alarm.ui.glass.GlassOutlinedButton
 import com.powerclock.alarm.ui.glass.GlassSlider
+import com.powerclock.alarm.ui.glass.LocalGlassTokens
 import com.powerclock.alarm.ui.onboarding.TimeSliderRow
+import com.powerclock.alarm.ui.scrolltide.EditorialHeadline
+import com.powerclock.alarm.ui.scrolltide.HudTelemetryPill
+import com.powerclock.alarm.ui.scrolltide.SectionEyebrowHeader
+import com.powerclock.alarm.ui.theme.HudTypography
 import com.powerclock.alarm.widget.PowerClockIconWidgetProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -75,6 +81,7 @@ fun SettingsScreen(
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val reduceMotion = rememberReducedMotion(settings.reduceMotion)
+    val tokens = LocalGlassTokens.current
     val context = LocalContext.current
 
     Column(
@@ -83,10 +90,24 @@ fun SettingsScreen(
             .padding(horizontal = 20.dp),
     ) {
         Spacer(Modifier.height(16.dp))
-        Text("Settings", style = MaterialTheme.typography.headlineSmall)
-        Spacer(Modifier.height(12.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column {
+                Text("PREFERENCES", style = HudTypography.eyebrow, color = tokens.accent)
+                EditorialHeadline(
+                    prefix = "Control ",
+                    italicWord = "center",
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+            }
+            HudTelemetryPill(text = "v${BuildConfig.VERSION_NAME}", active = true)
+        }
+        Spacer(Modifier.height(14.dp))
 
-        SectionTitle("Profile")
+        SectionEyebrowHeader(eyebrow = "01 // IDENTITY", title = "Profile")
         PowerCard(Modifier.fillMaxWidth()) {
             Column {
                 OutlinedTextField(
@@ -112,7 +133,7 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(12.dp))
 
-        SectionTitle("Home screen")
+        SectionEyebrowHeader(eyebrow = "02 // LAUNCHER WIDGET", title = "Home screen")
         PowerCard(Modifier.fillMaxWidth()) {
             Column {
                 Text("Live clock on your home screen", style = MaterialTheme.typography.titleSmall)
@@ -150,7 +171,7 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(12.dp))
 
-        SectionTitle("Appearance & motion")
+        SectionEyebrowHeader(eyebrow = "03 // STAGE & OPTICS", title = "Appearance & motion")
         PowerCard(Modifier.fillMaxWidth()) {
             Column {
                 Text("Theme", style = MaterialTheme.typography.titleSmall)
@@ -190,7 +211,7 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(12.dp))
 
-        SectionTitle("Alarm behaviour")
+        SectionEyebrowHeader(eyebrow = "04 // FAILSAFE", title = "Alarm behaviour")
         PowerCard(Modifier.fillMaxWidth()) {
             Column {
                 ToggleRow(
@@ -220,7 +241,7 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(12.dp))
 
-        SectionTitle("More")
+        SectionEyebrowHeader(eyebrow = "05 // DIAGNOSTICS", title = "More")
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             GlassOutlinedButton(onClick = onOpenReliability, reduceMotion = reduceMotion, modifier = Modifier.fillMaxWidth()) {
                 Text("Alarm Reliability Check")

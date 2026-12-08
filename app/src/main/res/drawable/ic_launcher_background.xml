@@ -14,8 +14,8 @@
                 android:startY="0"
                 android:endX="54"
                 android:endY="108"
-                android:startColor="#1E222A"
-                android:endColor="#121315" />
+                android:startColor="#131926"
+                android:endColor="#05070C" />
         </aapt:attr>
     </path>
     <!-- Warm halo behind the dial. -->
@@ -26,8 +26,8 @@
                 android:centerX="54"
                 android:centerY="50"
                 android:gradientRadius="40"
-                android:startColor="#283291FF"
-                android:endColor="#003291FF" />
+                android:startColor="#2C3B93FF"
+                android:endColor="#003B93FF" />
         </aapt:attr>
     </path>
 </vector>

@@ -13,30 +13,31 @@ import androidx.compose.ui.unit.dp
 import com.powerclock.alarm.ui.glass.GlassThemeTokens
 import com.powerclock.alarm.ui.glass.LocalGlassTokens
 
-// Pure bilalgursen/liquid-glass neutral Apple palette.
-val GlassDarkStage = Color(0xFF121315)
-val GlassDarkSurface = Color(0xFF17181C)
-val GlassLightStage = Color(0xFFECECEE)
-val GlassLightSurface = Color(0xFFDEDFE2)
-val GlassAccent = Color(0xFF3291FF)
-val GlassAccentSolidLight = Color(0xFF0088FF)
-val GlassAccentSolidDark = Color(0xFF0091FF)
-val GlassSky = Color(0xFF7CB0FF)
-val GlassTextDark = Color(0xFFF5F5F7)
-val GlassTextLight = Color(0xFF1D1D1F)
+// Scrolltide Ink & Warm Stone paired with bilalgursen/liquid-glass optical cobalt.
+val GlassDarkStage = Color(0xFF05070C)
+val GlassDarkSurface = Color(0xFF0D111A)
+val GlassLightStage = Color(0xFFEFE9DF)
+val GlassLightSurface = Color(0xFFE4DDD1)
+val GlassAccent = Color(0xFF3B93FF)
+val GlassAccentLight = Color(0xFF0A66D6)
+val GlassAccentSolidLight = Color(0xFF005ED1)
+val GlassAccentSolidDark = Color(0xFF0A7AFF)
+val GlassSky = Color(0xFF8CC2FF)
+val GlassTextDark = Color(0xFFF5F2EB)
+val GlassTextLight = Color(0xFF15171C)
 val GlassSuccessDark = Color(0xFF4FD6A0)
-val GlassSuccessLight = Color(0xFF007044)
-val GlassDestructiveDark = Color(0xFFFF4245)
-val GlassDestructiveLight = Color(0xFFFF383C)
+val GlassSuccessLight = Color(0xFF006E42)
+val GlassDestructiveDark = Color(0xFFFF4548)
+val GlassDestructiveLight = Color(0xFFD92D32)
 
 private val DarkColors = darkColorScheme(
     primary = GlassAccent,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFF162C46),
+    primaryContainer = Color(0xFF12233B),
     onPrimaryContainer = GlassSky,
     secondary = GlassSky,
     onSecondary = GlassDarkStage,
-    secondaryContainer = Color(0xFF1D2430),
+    secondaryContainer = Color(0xFF161D2B),
     onSecondaryContainer = GlassSky,
     tertiary = GlassSuccessDark,
     onTertiary = GlassDarkStage,
@@ -44,35 +45,35 @@ private val DarkColors = darkColorScheme(
     onBackground = GlassTextDark,
     surface = GlassDarkSurface,
     onSurface = GlassTextDark,
-    surfaceVariant = Color(0xFF34353B),
-    onSurfaceVariant = Color(0xFF8D8D95),
-    outline = Color(0xFF3E4047),
-    outlineVariant = Color(0xFF282A30),
+    surfaceVariant = Color(0xFF232B3D),
+    onSurfaceVariant = Color(0xFF9CA5B8),
+    outline = Color(0xFF364159),
+    outlineVariant = Color(0xFF1D2434),
     error = GlassDestructiveDark,
     onError = Color.White,
-    errorContainer = Color(0xFF3A1516),
-    onErrorContainer = Color(0xFFFFD9D9),
+    errorContainer = Color(0xFF3B1214),
+    onErrorContainer = Color(0xFFFFDAD9),
 )
 
 private val LightColors = lightColorScheme(
-    primary = GlassAccent,
+    primary = GlassAccentLight,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFDCEBFF),
-    onPrimaryContainer = Color(0xFF02458F),
-    secondary = Color(0xFF02458F),
+    primaryContainer = Color(0xFFD8E8FF),
+    onPrimaryContainer = Color(0xFF023B88),
+    secondary = Color(0xFF023B88),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE2E4E9),
-    onSecondaryContainer = Color(0xFF1D1D1F),
+    secondaryContainer = Color(0xFFE4DDD1),
+    onSecondaryContainer = GlassTextLight,
     tertiary = GlassSuccessLight,
     onTertiary = Color.White,
     background = GlassLightStage,
     onBackground = GlassTextLight,
-    surface = Color(0xFFFFFFFF),
+    surface = Color(0xFFFBF8F2),
     onSurface = GlassTextLight,
-    surfaceVariant = Color(0xFFC6C5C9),
-    onSurfaceVariant = Color(0xFF6E6E75),
-    outline = Color(0xFFB4B6BC),
-    outlineVariant = Color(0xFFDCDDE2),
+    surfaceVariant = Color(0xFFD8D0C2),
+    onSurfaceVariant = Color(0xFF5A5650),
+    outline = Color(0xFFB4AC9E),
+    outlineVariant = Color(0xFFDCD4C7),
     error = GlassDestructiveLight,
     onError = Color.White,
     errorContainer = Color(0xFFFFDAD9),
@@ -80,11 +81,11 @@ private val LightColors = lightColorScheme(
 )
 
 val PowerShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
+    extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(26.dp),
-    extraLarge = RoundedCornerShape(34.dp),
+    medium = RoundedCornerShape(22.dp),
+    large = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(36.dp),
 )
 
 @Composable

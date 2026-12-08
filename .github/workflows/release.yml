@@ -127,6 +127,6 @@ jobs:
           else
             gh release create "$RELEASE_TAG" out_apks/* \
               --title "Power Clock ${RELEASE_TAG}" \
-              --notes "Power Clock ${RELEASE_TAG} — native Jetpack Compose + AGSL Liquid Glass UI port (from bilalgursen/liquid-glass) combined with v1.6.0 features (12-hour HeroClock, home-screen clock widgets, device ringtone picker, reliable local audio copy). Includes signed release APK, debug APK, and SHA-256 checksums." \
+              --notes "Power Clock ${RELEASE_TAG} — Scrolltide Hero & Scrollytelling UI + UI/UX Pro Max craft + native Liquid Glass optics (Ink #05070C / Warm Stone #EFE9DF, Instrument Serif & JetBrains Mono, parallax Hero stage, self-drawing wake trajectory, snapping mission reel). Includes signed release APK, debug APK, and SHA-256 checksums." \
               --latest
           fi

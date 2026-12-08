@@ -5,19 +5,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +30,8 @@ import com.powerclock.alarm.camera.QrCardGenerator
 import com.powerclock.alarm.data.prefs.SettingsRepository
 import com.powerclock.alarm.ui.components.PowerCard
 import com.powerclock.alarm.ui.glass.GlassButton
-import com.powerclock.alarm.ui.glass.GlassIconButton
+import com.powerclock.alarm.ui.scrolltide.SubpageHeader
+import com.powerclock.alarm.ui.theme.HudTypography
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -95,14 +91,12 @@ fun QrCardScreen(
             .padding(horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            GlassIconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-            }
-            Spacer(Modifier.width(10.dp))
-            Text("Power Clock QR card", style = MaterialTheme.typography.headlineSmall)
-        }
+        SubpageHeader(
+            eyebrow = "PHYSICAL BEACON",
+            headlinePrefix = "Power Clock ",
+            headlineItalic = "QR card",
+            onBack = onBack,
+        )
         Text(
             "Save or print this card and put it away from your bed — the bathroom mirror works wonders. The QR mission only accepts this exact card. It contains a random local identifier and nothing about you.",
             style = MaterialTheme.typography.bodyMedium,
@@ -122,7 +116,7 @@ fun QrCardScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     cardId,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = HudTypography.readout,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

@@ -8,14 +8,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,10 +35,13 @@ import com.powerclock.alarm.domain.stats.InsightEngine
 import com.powerclock.alarm.domain.stats.WakeStats
 import com.powerclock.alarm.ui.components.PowerCard
 import com.powerclock.alarm.ui.components.ProgressRing
-import com.powerclock.alarm.ui.components.SectionTitle
 import com.powerclock.alarm.ui.components.WeekDots
 import com.powerclock.alarm.ui.glass.GlassOutlinedButton
-import com.powerclock.alarm.ui.theme.Inter
+import com.powerclock.alarm.ui.glass.LocalGlassTokens
+import com.powerclock.alarm.ui.scrolltide.EditorialHeadline
+import com.powerclock.alarm.ui.scrolltide.HudTelemetryPill
+import com.powerclock.alarm.ui.scrolltide.SectionEyebrowHeader
+import com.powerclock.alarm.ui.theme.HudTypography
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -98,12 +108,33 @@ fun ProgressScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val stats = state.stats
+    val tokens = LocalGlassTokens.current
 
     LazyColumn(
         modifier = modifier,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                Column {
+                    Text("ON-DEVICE ANALYTICS", style = HudTypography.eyebrow, color = tokens.accent)
+                    EditorialHeadline(
+                        prefix = "Morning ",
+                        italicWord = "momentum",
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                }
+                HudTelemetryPill(
+                    text = "${stats.wakes7d} WAKES / 7D",
+                    active = stats.wakes7d > 0,
+                )
+            }
+        }
         item {
             PowerCard(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -112,11 +143,16 @@ fun ProgressScreen(
                         ringSize = 120.dp,
                         stroke = 10.dp,
                     ) {
-                        Text("${stats.powerScore}", style = MaterialTheme.typography.headlineLarge)
+                        Text(
+                            text = "${stats.powerScore}",
+                            style = HudTypography.metric.copy(fontSize = 30.sp),
+                        )
                     }
-                    Spacer(Modifier.padding(8.dp))
+                    Spacer(Modifier.width(16.dp))
                     Column {
-                        Text("Power Score", style = MaterialTheme.typography.titleMedium)
+                        Text("POWER SCORE", style = HudTypography.eyebrow, color = tokens.accent)
+                        Spacer(Modifier.height(2.dp))
+                        Text("Composite index", style = MaterialTheme.typography.titleMedium)
                         Text(
                             "40 × on-time rate + 30 × completion rate + streak bonus (max 20) + rep bonus (max 10). All computed on your phone.",
                             style = MaterialTheme.typography.bodySmall,
@@ -161,7 +197,12 @@ fun ProgressScreen(
         }
 
         if (state.insights.isNotEmpty()) {
-            item { SectionTitle("Suggestions (always your call)") }
+            item {
+                SectionEyebrowHeader(
+                    eyebrow = "ADAPTIVE GUIDANCE",
+                    title = "Suggestions (always your call)",
+                )
+            }
             items(state.insights) { suggestion ->
                 PowerCard(Modifier.fillMaxWidth()) {
                     Column {
@@ -187,24 +228,30 @@ fun ProgressScreen(
             }
         }
 
-        item { SectionTitle("Badges") }
+        item {
+            SectionEyebrowHeader(
+                eyebrow = "MILESTONES",
+                title = "Badges",
+                trailingTag = "${state.badges.count { it.earned }}/${state.badges.size}",
+            )
+        }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.badges.forEach { badge ->
                     PowerCard(Modifier.fillMaxWidth()) {
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Text(
-                                if (badge.earned) "★" else "☆",
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontFamily = Inter,
-                                color = if (badge.earned) {
+                            Icon(
+                                imageVector = if (badge.earned) Icons.Filled.EmojiEvents else Icons.Outlined.StarOutline,
+                                contentDescription = if (badge.earned) "Earned badge" else "Locked badge",
+                                tint = if (badge.earned) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 },
+                                modifier = Modifier.size(26.dp),
                             )
-                            Spacer(Modifier.padding(6.dp))
-                            Column {
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(badge.title, style = MaterialTheme.typography.titleSmall)
                                 Text(
                                     badge.description,
@@ -212,13 +259,23 @@ fun ProgressScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
+                            HudTelemetryPill(
+                                text = if (badge.earned) "EARNED" else "LOCKED",
+                                active = badge.earned,
+                            )
                         }
                     }
                 }
             }
         }
 
-        item { SectionTitle("History") }
+        item {
+            SectionEyebrowHeader(
+                eyebrow = "EVENT LOG",
+                title = "History",
+                trailingTag = "${state.events.size} ENTRIES",
+            )
+        }
         if (state.events.isEmpty()) {
             item {
                 Text(
@@ -239,7 +296,8 @@ fun ProgressScreen(
 private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
     PowerCard(modifier = modifier) {
         Column {
-            Text(value, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+            Text(value, style = HudTypography.metric, color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(2.dp))
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

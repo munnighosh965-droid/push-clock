@@ -330,7 +330,7 @@ class StageMeshShaderState {
         shader.setFloatUniform("uSize", max(size.width, 1f), max(size.height, 1f))
         shader.setFloatUniform("uBase", tokens.stage.red, tokens.stage.green, tokens.stage.blue)
         shader.setFloatUniform("uAccent", tokens.accent.red, tokens.accent.green, tokens.accent.blue)
-        val highlight = if (tokens.isDark) Color(0xFF282B36) else Color(0xFFFFFFFF)
+        val highlight = if (tokens.isDark) Color(0xFF162238) else Color(0xFFFFFFFF)
         shader.setFloatUniform("uHighlight", highlight.red, highlight.green, highlight.blue)
         shader.setFloatUniform("uIsDark", if (tokens.isDark) 1f else 0f)
         return shader

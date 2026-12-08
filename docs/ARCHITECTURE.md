@@ -37,7 +37,8 @@ com.powerclock.alarm
     ├── ringing/ workout/ reliability/ earlyrise/ privacy/ qrcard/ about/
     ├── components/          PowerCard, ProgressRing, HeroClock, TimeFormat…
     ├── glass/               Liquid Glass AGSL shader, backdrop, springs & controls
-    └── theme/               bilalgursen/liquid-glass Apple palette, Sora/Inter type, shapes
+    ├── scrolltide/          Scrolltide parallax stage, drawn trajectory, snapping mission reel
+    └── theme/               Scrolltide Ink & Warm Stone tokens, Sora/Inter/Instrument Serif/JetBrains Mono
 ```
 
 \* `domain/` uses only `java.time`, `kotlin.*`, and Kotlin stdlib.
@@ -68,22 +69,20 @@ hands into place through the splash screen.
 
 ## Design system
 
-`ui/theme/` and `ui/glass/` implement a native Jetpack Compose + AGSL
-`RuntimeShader` port of `bilalgursen/liquid-glass`:
-- `Theme.kt` applies the pure `bilalgursen/liquid-glass` neutral Apple palette
-  (`#ECECEE` / `#DEDFE2` light stage & surface, `#121315` / `#17181C` dark
-  stage & surface, `#3291FF` blue accent, `#0088FF`/`#0091FF` solid actions,
-  `#FF383C`/`#FF4245` destructive).
-- `LiquidGlassShader.kt` + `LiquidGlassBackdrop.kt` + `LiquidGlassSurface.kt` +
-  `GlassControls.kt` port the SDF refraction, edge bend, chromatic
-  dispersion, frosted blur, Fresnel/rim lighting, and damped spring physics
-  across cards, buttons, chips, switches, sliders, dialogs, and the floating
-  dock's traveling `GlassLens` (with a Canvas/Brush fallback for API 26–32).
-- `Type.kt` pairs Sora (display face, used for clock readings and titles) with
-  Inter (text face, used for body copy and controls), bundled as static weights
-  under `res/font/`. Clock styles enable tabular figures so a ticking readout
-  never shifts the characters around it; Sora carries no dingbats, so symbol
-  badges (`✓ ★ ○`) are pinned to Inter.
+`ui/theme/`, `ui/glass/`, and `ui/scrolltide/` combine:
+- **Scrolltide House Style + Scrollytelling** (`scrolltide/ai-studio-skill`):
+  cool Ink (`#05070C` / `#0D111A`) & warm Stone (`#EFE9DF` / `#E4DDD1`) grounds,
+  28dp card radii, pill CTAs, `Instrument Serif` italic display emphasis words,
+  `JetBrains Mono` HUD readouts, scroll-driven `ParallaxHeroStage`, self-drawing
+  Bezier `DrawnWakeTrajectoryCard`, and snapping `MissionShowcaseReel`.
+- **UI/UX Pro Max Craft** (`nextlevelbuilder/ui-ux-pro-max-skill`): semantic
+  tokens with verified 4.5:1+ contrast pairs, vector-only status icons, 48dp+
+  interactive touch targets, and zero allocations during scroll callbacks.
+- **Liquid Glass** (`bilalgursen/liquid-glass`): native AGSL `RuntimeShader`
+  refraction, edge bend, chromatic dispersion, frosted blur, Fresnel rim lighting,
+  and damped spring physics across cards, buttons, chips, switches, sliders,
+  dialogs, and the floating dock (`GlassBottomBar`) with Canvas/Brush fallbacks
+  for API 26–32.
 
 ## Reaching the user when an alarm fires
 

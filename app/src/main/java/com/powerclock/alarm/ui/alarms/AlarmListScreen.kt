@@ -11,10 +11,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AlarmOff
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
@@ -46,7 +50,11 @@ import com.powerclock.alarm.ui.glass.GlassDialogActionButton
 import com.powerclock.alarm.ui.glass.GlassDialogActionVariant
 import com.powerclock.alarm.ui.glass.GlassFab
 import com.powerclock.alarm.ui.glass.GlassSwitch
+import com.powerclock.alarm.ui.glass.LocalGlassTokens
 import com.powerclock.alarm.ui.home.missionShortName
+import com.powerclock.alarm.ui.scrolltide.EditorialHeadline
+import com.powerclock.alarm.ui.scrolltide.HudTelemetryPill
+import com.powerclock.alarm.ui.theme.HudTypography
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -104,6 +112,7 @@ fun AlarmListScreen(
     viewModel: AlarmListViewModel = hiltViewModel(),
 ) {
     val alarms by viewModel.alarms.collectAsStateWithLifecycle()
+    val tokens = LocalGlassTokens.current
     var deleteCandidate by remember { mutableStateOf<Alarm?>(null) }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -111,17 +120,43 @@ fun AlarmListScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(32.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
+                    .padding(horizontal = 20.dp, vertical = 24.dp),
             ) {
-                Text("No alarms yet", style = MaterialTheme.typography.headlineSmall)
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "Tap the + button to create your first wake-up mission.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    EditorialHeadline(
+                        prefix = "Your ",
+                        italicWord = "alarms",
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                    HudTelemetryPill(text = "00 ARMED", active = false)
+                }
+                Spacer(Modifier.weight(1f))
+                PowerCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.AlarmOff,
+                            contentDescription = null,
+                            tint = tokens.accent,
+                            modifier = Modifier.size(36.dp),
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Text("No alarms yet", style = MaterialTheme.typography.headlineSmall)
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "Tap the + button to create your first wake-up mission.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                Spacer(Modifier.weight(1.2f))
             }
         } else {
             LazyColumn(
@@ -131,6 +166,34 @@ fun AlarmListScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                item {
+                    val armedCount = alarms.count { it.enabled }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column {
+                            Text(
+                                text = "DISPATCH QUEUE",
+                                style = HudTypography.eyebrow,
+                                color = tokens.accent,
+                            )
+                            EditorialHeadline(
+                                prefix = "Your ",
+                                italicWord = "alarms",
+                                style = MaterialTheme.typography.headlineSmall,
+                            )
+                        }
+                        HudTelemetryPill(
+                            text = "${armedCount.toString().padStart(2, '0')} ARMED",
+                            active = armedCount > 0,
+                            dotColor = if (armedCount > 0) tokens.success else tokens.textMuted,
+                        )
+                    }
+                }
                 items(alarms, key = { it.id }) { alarm ->
                     AlarmRow(
                         alarm = alarm,
@@ -231,9 +294,10 @@ private fun AlarmRow(
                     }
                     val missions = alarm.missions
                     if (missions.isNotEmpty()) {
+                        Spacer(Modifier.height(4.dp))
                         Text(
                             missions.joinToString(" → ") { missionShortName(it.type.name) },
-                            style = MaterialTheme.typography.bodySmall,
+                            style = HudTypography.readout,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -247,14 +311,21 @@ private fun AlarmRow(
                 )
             }
             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                IconButton(onClick = onDuplicate) {
+                IconButton(
+                    onClick = onDuplicate,
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
                     Icon(
                         Icons.Filled.ContentCopy,
                         contentDescription = "Duplicate alarm",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                IconButton(onClick = onDelete) {
+                Spacer(Modifier.width(4.dp))
+                IconButton(
+                    onClick = onDelete,
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
                     Icon(
                         Icons.Filled.Delete,
                         contentDescription = "Delete alarm",

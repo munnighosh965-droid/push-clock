@@ -20,6 +20,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,13 +49,15 @@ import com.powerclock.alarm.ui.components.ProgressRing
 import com.powerclock.alarm.ui.components.TimeFormat
 import com.powerclock.alarm.ui.components.rememberReducedMotion
 import com.powerclock.alarm.ui.glass.GlassAlertDialog
-import com.powerclock.alarm.ui.glass.GlassBadge
 import com.powerclock.alarm.ui.glass.GlassButton
 import com.powerclock.alarm.ui.glass.GlassDialogActionButton
 import com.powerclock.alarm.ui.glass.GlassDialogActionVariant
 import com.powerclock.alarm.ui.glass.GlassOutlinedButton
+import com.powerclock.alarm.ui.glass.LocalGlassTokens
 import com.powerclock.alarm.ui.home.missionShortName
-import com.powerclock.alarm.ui.theme.Inter
+import com.powerclock.alarm.ui.scrolltide.EditorialHeadline
+import com.powerclock.alarm.ui.scrolltide.HudTelemetryPill
+import com.powerclock.alarm.ui.theme.HudTypography
 import com.powerclock.alarm.ui.workout.WorkoutLiveView
 import kotlinx.coroutines.delay
 import java.time.ZonedDateTime
@@ -149,9 +156,11 @@ private fun RingingFace(
     ) {
         Spacer(Modifier.height(24.dp))
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            GlassBadge {
-                Text("WAKE UP")
-            }
+            HudTelemetryPill(
+                text = "ACTIVE ALARM // MISSION REQUIRED",
+                active = true,
+                dotColor = LocalGlassTokens.current.destructive,
+            )
             if (label.isNotBlank()) {
                 Spacer(Modifier.height(10.dp))
                 Text(
@@ -165,7 +174,7 @@ private fun RingingFace(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     "$queuedCount more alarm(s) waiting",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = HudTypography.readout,
                     color = MaterialTheme.colorScheme.secondary,
                 )
             }
@@ -398,17 +407,18 @@ private fun SuccessScreen(
         verticalArrangement = Arrangement.Center,
     ) {
         ProgressRing(progress = 1f, ringSize = 160.dp, modifier = Modifier.scale(pulse)) {
-            // The display face carries no dingbats, so symbols use the text face.
-            Text(
-                "✓",
-                style = MaterialTheme.typography.displayMedium,
-                fontFamily = Inter,
-                color = MaterialTheme.colorScheme.primary,
+            Icon(
+                imageVector = Icons.Filled.Check,
+                contentDescription = "Mission complete",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(56.dp),
             )
         }
         Spacer(Modifier.height(24.dp))
-        Text(
-            "Mission complete${if (name.isBlank()) "" else ", $name"}!",
+        EditorialHeadline(
+            prefix = "Mission ",
+            italicWord = "complete",
+            suffix = if (name.isBlank()) "!" else ", $name!",
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
         )
@@ -423,7 +433,7 @@ private fun SuccessScreen(
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(32.dp))
-        Text("How's your energy?", style = MaterialTheme.typography.titleMedium)
+        Text("HOW'S YOUR ENERGY?", style = HudTypography.eyebrow, color = LocalGlassTokens.current.accent)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             (1..5).forEach { star ->
@@ -431,15 +441,15 @@ private fun SuccessScreen(
                     rated = star
                     onRate(star)
                 }) {
-                    Text(
-                        if (star <= rated) "★" else "☆",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontFamily = Inter,
-                        color = if (star <= rated) {
+                    Icon(
+                        imageVector = if (star <= rated) Icons.Filled.Star else Icons.Outlined.StarOutline,
+                        contentDescription = "Rate $star out of 5",
+                        tint = if (star <= rated) {
                             MaterialTheme.colorScheme.primary
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
+                        modifier = Modifier.size(28.dp),
                     )
                 }
             }

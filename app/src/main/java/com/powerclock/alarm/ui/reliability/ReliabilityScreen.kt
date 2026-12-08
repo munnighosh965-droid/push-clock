@@ -12,6 +12,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,11 +20,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,9 +45,10 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.powerclock.alarm.ui.components.PowerCard
-import com.powerclock.alarm.ui.glass.GlassIconButton
 import com.powerclock.alarm.ui.glass.GlassOutlinedButton
-import com.powerclock.alarm.ui.theme.Inter
+import com.powerclock.alarm.ui.glass.LocalGlassTokens
+import com.powerclock.alarm.ui.scrolltide.HudTelemetryPill
+import com.powerclock.alarm.ui.scrolltide.SubpageHeader
 
 private data class Check(
     val title: String,
@@ -85,23 +90,33 @@ fun ReliabilityScreen(onBack: () -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp),
     ) {
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            GlassIconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-            }
-            Spacer(Modifier.width(10.dp))
-            Text("Alarm Reliability Check", style = MaterialTheme.typography.headlineSmall)
-        }
-        Spacer(Modifier.height(8.dp))
+        SubpageHeader(
+            eyebrow = "DIAGNOSTICS // READINESS",
+            headlinePrefix = "Alarm ",
+            headlineItalic = "Reliability",
+            onBack = onBack,
+        )
 
+        val tokens = LocalGlassTokens.current
         PowerCard(Modifier.fillMaxWidth()) {
             Column {
-                Text(
-                    if (criticalOk) "Critical checks passed" else "Attention needed",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = if (criticalOk) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        if (criticalOk) "Critical checks passed" else "Attention needed",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = if (criticalOk) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    )
+                    HudTelemetryPill(
+                        text = if (criticalOk) "ARMED" else "ACTION",
+                        active = true,
+                        dotColor = if (criticalOk) tokens.success else tokens.destructive,
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
                 Text(
                     if (criticalOk) {
                         "Notifications, exact alarms, full-screen alerts, and sound are all ready. Optional items below can improve reliability further."
@@ -122,20 +137,37 @@ fun ReliabilityScreen(onBack: () -> Unit) {
                     .padding(vertical = 4.dp),
             ) {
                 Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            if (check.ok) "✓" else if (check.critical) "!" else "○",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontFamily = Inter,
-                            color = when {
-                                check.ok -> MaterialTheme.colorScheme.primary
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            imageVector = when {
+                                check.ok -> Icons.Filled.CheckCircle
+                                check.critical -> Icons.Filled.Error
+                                else -> Icons.Outlined.RadioButtonUnchecked
+                            },
+                            contentDescription = if (check.ok) "Passed" else if (check.critical) "Required" else "Optional",
+                            tint = when {
+                                check.ok -> tokens.success
                                 check.critical -> MaterialTheme.colorScheme.error
                                 else -> MaterialTheme.colorScheme.onSurfaceVariant
                             },
+                            modifier = Modifier.size(20.dp),
                         )
-                        Spacer(Modifier.padding(6.dp))
-                        Text(check.title, style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.width(10.dp))
+                        Text(check.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        HudTelemetryPill(
+                            text = if (check.ok) "PASS" else if (check.critical) "FIX" else "OPT",
+                            active = check.ok || check.critical,
+                            dotColor = when {
+                                check.ok -> tokens.success
+                                check.critical -> tokens.destructive
+                                else -> tokens.textMuted
+                            },
+                        )
                     }
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         check.detail,
                         style = MaterialTheme.typography.bodySmall,
