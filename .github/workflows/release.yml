@@ -1,0 +1,128 @@
+name: Build and Release APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.7.0)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK Platform 35 & Build-Tools 35.0.0
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant gradlew execute permission
+        run: chmod +x gradlew
+
+      - name: Run unit tests, lint, and build APKs
+        run: ./gradlew clean test lint assembleDebug assembleRelease --stacktrace
+
+      - name: Package & sign APKs
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.RELEASE_KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.RELEASE_KEY_PASS }}
+        run: |
+          set -euo pipefail
+          VERSION=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d'"' -f2)
+          TAG_NAME="v${VERSION}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TAG_NAME=$TAG_NAME" >> "$GITHUB_ENV"
+
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
+          APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
+
+          mkdir -p out_apks
+          cp app/build/outputs/apk/debug/app-debug.apk "out_apks/PowerClock-${TAG_NAME}-debug.apk"
+
+          if [ -n "${KEYSTORE_B64:-}" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > release.keystore
+            PASS="${KEYSTORE_PASS}"
+            ALIAS="${KEY_ALIAS}"
+            KPASS="${KEY_PASS:-$KEYSTORE_PASS}"
+          else
+            PASS="powerclock-release"
+            KPASS="powerclock-release"
+            ALIAS="powerclock"
+            keytool -genkeypair -v \
+              -keystore release.keystore \
+              -storepass "$PASS" \
+              -keypass "$KPASS" \
+              -alias "$ALIAS" \
+              -keyalg RSA -keysize 4096 -validity 10000 \
+              -dname "CN=Power Clock, OU=Power Clock, O=Power Clock, L=Unknown, ST=Unknown, C=IN"
+          fi
+
+          "$ZIPALIGN" -f -p 4 \
+            app/build/outputs/apk/release/app-release-unsigned.apk \
+            app-release-aligned.apk
+
+          "$APKSIGNER" sign \
+            --ks release.keystore \
+            --ks-pass "pass:$PASS" \
+            --key-pass "pass:$KPASS" \
+            --ks-key-alias "$ALIAS" \
+            --out "out_apks/PowerClock-${TAG_NAME}-release.apk" \
+            app-release-aligned.apk
+
+          "$APKSIGNER" verify --verbose "out_apks/PowerClock-${TAG_NAME}-release.apk"
+
+          (cd out_apks && sha256sum "PowerClock-${TAG_NAME}-release.apk" "PowerClock-${TAG_NAME}-debug.apk" > checksums.sha256)
+          ls -lh out_apks/
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: powerclock-apks
+          path: out_apks/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          RELEASE_TAG="${TAG_NAME}"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            RELEASE_TAG="${GITHUB_REF#refs/tags/}"
+          elif [ -n "${{ github.event.inputs.tag }}" ]; then
+            RELEASE_TAG="${{ github.event.inputs.tag }}"
+          fi
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" out_apks/* --clobber
+          else
+            gh release create "$RELEASE_TAG" out_apks/* \
+              --title "Power Clock ${RELEASE_TAG}" \
+              --notes "Power Clock ${RELEASE_TAG} — native Jetpack Compose + AGSL Liquid Glass UI port (from bilalgursen/liquid-glass) combined with v1.6.0 features (12-hour HeroClock, home-screen clock widgets, device ringtone picker, reliable local audio copy). Includes signed release APK, debug APK, and SHA-256 checksums." \
+              --latest
+          fi

@@ -36,7 +36,8 @@ com.powerclock.alarm
     ├── home/ alarms/ editor/ progress/ settings/ onboarding/
     ├── ringing/ workout/ reliability/ earlyrise/ privacy/ qrcard/ about/
     ├── components/          PowerCard, ProgressRing, HeroClock, TimeFormat…
-    └── theme/               Brand palette, typography, shapes
+    ├── glass/               Liquid Glass AGSL shader, backdrop, springs & controls
+    └── theme/               bilalgursen/liquid-glass Apple palette, Sora/Inter type, shapes
 ```
 
 \* `domain/` uses only `java.time`, `kotlin.*`, and Kotlin stdlib.
@@ -67,14 +68,22 @@ hands into place through the splash screen.
 
 ## Design system
 
-`ui/theme/` holds the whole visual language in two files. `Theme.kt` defines
-the obsidian / champagne-gold / platinum palette for both dark and light
-schemes: gold carries the accents, platinum the secondary information, so the
-two never compete. `Type.kt` pairs Sora (display face, used for clock
-readings and titles) with Inter (text face, used for body copy and controls),
-bundled as static weights under `res/font/`. Clock styles enable tabular
-figures so a ticking readout never shifts the characters around it; Sora
-carries no dingbats, so the few symbol badges (✓ ★ ○) are pinned to Inter.
+`ui/theme/` and `ui/glass/` implement a native Jetpack Compose + AGSL
+`RuntimeShader` port of `bilalgursen/liquid-glass`:
+- `Theme.kt` applies the pure `bilalgursen/liquid-glass` neutral Apple palette
+  (`#ECECEE` / `#DEDFE2` light stage & surface, `#121315` / `#17181C` dark
+  stage & surface, `#3291FF` blue accent, `#0088FF`/`#0091FF` solid actions,
+  `#FF383C`/`#FF4245` destructive).
+- `LiquidGlassShader.kt` + `LiquidGlassBackdrop.kt` + `LiquidGlassSurface.kt` +
+  `GlassControls.kt` port the SDF refraction, edge bend, chromatic
+  dispersion, frosted blur, Fresnel/rim lighting, and damped spring physics
+  across cards, buttons, chips, switches, sliders, dialogs, and the floating
+  dock's traveling `GlassLens` (with a Canvas/Brush fallback for API 26–32).
+- `Type.kt` pairs Sora (display face, used for clock readings and titles) with
+  Inter (text face, used for body copy and controls), bundled as static weights
+  under `res/font/`. Clock styles enable tabular figures so a ticking readout
+  never shifts the characters around it; Sora carries no dingbats, so symbol
+  badges (`✓ ★ ○`) are pinned to Inter.
 
 ## Reaching the user when an alarm fires
 

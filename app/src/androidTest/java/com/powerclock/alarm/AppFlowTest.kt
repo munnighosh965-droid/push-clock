@@ -80,7 +80,7 @@ class AppFlowTest {
         // Edit: open the alarm and change its sound via the library.
         compose.onAllNodesWithText("One time")[0].performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Sound library").performScrollTo().performClick()
+        compose.onNodeWithText("Sounds").performScrollTo().performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Heavy Bell").performClick()
         compose.activity.onBackPressedDispatcher.onBackPressed()

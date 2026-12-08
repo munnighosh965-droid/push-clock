@@ -12,13 +12,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +34,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.powerclock.alarm.camera.QrCardGenerator
 import com.powerclock.alarm.data.prefs.SettingsRepository
 import com.powerclock.alarm.ui.components.PowerCard
+import com.powerclock.alarm.ui.glass.GlassButton
+import com.powerclock.alarm.ui.glass.GlassIconButton
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -96,9 +97,10 @@ fun QrCardScreen(
     ) {
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            IconButton(onClick = onBack) {
+            GlassIconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
+            Spacer(Modifier.width(10.dp))
             Text("Power Clock QR card", style = MaterialTheme.typography.headlineSmall)
         }
         Text(
@@ -127,7 +129,7 @@ fun QrCardScreen(
         }
         Spacer(Modifier.height(20.dp))
 
-        Button(
+        GlassButton(
             onClick = {
                 try {
                     saveLauncher.launch("powerclock-qr-card.png")

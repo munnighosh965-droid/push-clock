@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,14 +17,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +41,11 @@ import com.powerclock.alarm.domain.model.Alarm
 import com.powerclock.alarm.domain.scheduling.NextOccurrenceCalculator
 import com.powerclock.alarm.ui.components.PowerCard
 import com.powerclock.alarm.ui.components.TimeFormat
+import com.powerclock.alarm.ui.glass.GlassAlertDialog
+import com.powerclock.alarm.ui.glass.GlassDialogActionButton
+import com.powerclock.alarm.ui.glass.GlassDialogActionVariant
+import com.powerclock.alarm.ui.glass.GlassFab
+import com.powerclock.alarm.ui.glass.GlassSwitch
 import com.powerclock.alarm.ui.home.missionShortName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -125,7 +127,7 @@ fun AlarmListScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    start = 20.dp, end = 20.dp, top = 16.dp, bottom = 96.dp,
+                    start = 20.dp, end = 20.dp, top = 16.dp, bottom = 180.dp,
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -138,15 +140,15 @@ fun AlarmListScreen(
                         onDelete = { deleteCandidate = alarm },
                     )
                 }
+                item { Spacer(Modifier.navigationBarsPadding()) }
             }
         }
-        FloatingActionButton(
+        GlassFab(
             onClick = onCreateAlarm,
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(24.dp)
+                .navigationBarsPadding()
+                .padding(end = 20.dp, bottom = 96.dp)
                 .semantics { contentDescription = "Create new alarm" },
         ) {
             Icon(Icons.Filled.Add, contentDescription = null)
@@ -154,7 +156,7 @@ fun AlarmListScreen(
     }
 
     deleteCandidate?.let { candidate ->
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { deleteCandidate = null },
             title = { Text("Delete alarm?") },
             text = {
@@ -163,13 +165,19 @@ fun AlarmListScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
-                    viewModel.delete(candidate)
-                    deleteCandidate = null
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                GlassDialogActionButton(
+                    onClick = {
+                        viewModel.delete(candidate)
+                        deleteCandidate = null
+                    },
+                    variant = GlassDialogActionVariant.DESTRUCTIVE,
+                ) { Text("Delete") }
             },
             dismissButton = {
-                TextButton(onClick = { deleteCandidate = null }) { Text("Keep") }
+                GlassDialogActionButton(
+                    onClick = { deleteCandidate = null },
+                    variant = GlassDialogActionVariant.QUIET,
+                ) { Text("Keep") }
             },
         )
     }
@@ -230,7 +238,7 @@ private fun AlarmRow(
                         )
                     }
                 }
-                Switch(
+                GlassSwitch(
                     checked = alarm.enabled,
                     onCheckedChange = onToggle,
                     modifier = Modifier.semantics {

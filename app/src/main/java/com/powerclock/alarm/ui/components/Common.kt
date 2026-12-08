@@ -3,14 +3,13 @@ package com.powerclock.alarm.ui.components
 import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -29,9 +29,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.powerclock.alarm.domain.stats.WakeStats
-import com.powerclock.alarm.ui.theme.AlertRed
-import com.powerclock.alarm.ui.theme.Champagne
-import com.powerclock.alarm.ui.theme.Platinum
+import com.powerclock.alarm.ui.glass.GlassCard
+import com.powerclock.alarm.ui.glass.LocalGlassTokens
 import java.time.Duration
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -40,14 +39,14 @@ import java.util.Locale
 @Composable
 fun PowerCard(
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    Card(
+    GlassCard(
         modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        onClick = onClick,
     ) {
-        Box(Modifier.padding(20.dp)) { content() }
+        content()
     }
 }
 
@@ -68,6 +67,7 @@ fun Wordmark(
     big: Boolean = false,
     reduceMotion: Boolean = false,
 ) {
+    val tokens = LocalGlassTokens.current
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         LogoMark(
             diameter = if (big) 40.dp else 28.dp,
@@ -86,23 +86,24 @@ fun Wordmark(
             " CLOCK",
             style = if (big) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = Champagne,
+            color = tokens.accent,
             letterSpacing = 3.sp,
         )
     }
 }
 
-/** Animated ring used for countdowns and workout progress. */
+/** Animated ring used for countdowns and workout progress with liquid-glass specular sheen. */
 @Composable
 fun ProgressRing(
     progress: Float,
     modifier: Modifier = Modifier,
     ringSize: Dp = 180.dp,
     stroke: Dp = 12.dp,
-    color: Color = Champagne,
-    track: Color = MaterialTheme.colorScheme.surfaceVariant,
+    color: Color = LocalGlassTokens.current.accent,
+    track: Color = LocalGlassTokens.current.track.copy(alpha = 0.55f),
     content: @Composable () -> Unit = {},
 ) {
+    val tokens = LocalGlassTokens.current
     Box(modifier = modifier.size(ringSize), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(ringSize)) {
             val strokePx = stroke.toPx()
@@ -117,15 +118,20 @@ fun ProgressRing(
                 size = arcSize,
                 style = Stroke(strokePx, cap = StrokeCap.Round),
             )
-            drawArc(
-                color = color,
-                startAngle = -90f,
-                sweepAngle = 360f * progress.coerceIn(0f, 1f),
-                useCenter = false,
-                topLeft = Offset(inset, inset),
-                size = arcSize,
-                style = Stroke(strokePx, cap = StrokeCap.Round),
-            )
+            val sweep = 360f * progress.coerceIn(0f, 1f)
+            if (sweep > 0f) {
+                drawArc(
+                    brush = Brush.sweepGradient(
+                        colors = listOf(color, tokens.accentDeep.copy(alpha = 0.85f), color),
+                    ),
+                    startAngle = -90f,
+                    sweepAngle = sweep,
+                    useCenter = false,
+                    topLeft = Offset(inset, inset),
+                    size = arcSize,
+                    style = Stroke(strokePx, cap = StrokeCap.Round),
+                )
+            }
         }
         content()
     }
@@ -134,25 +140,41 @@ fun ProgressRing(
 /** Seven-day consistency dots; shape + letter make status color-independent. */
 @Composable
 fun WeekDots(results: List<WakeStats.DayResult>, modifier: Modifier = Modifier) {
+    val tokens = LocalGlassTokens.current
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         results.forEach { r ->
             val (color, letter) = when (r) {
-                WakeStats.DayResult.SUCCESS -> Champagne to "✓"
-                WakeStats.DayResult.EMERGENCY -> Platinum to "E"
-                WakeStats.DayResult.MISSED -> AlertRed to "×"
-                WakeStats.DayResult.NO_ALARM -> MaterialTheme.colorScheme.surfaceVariant to "·"
+                WakeStats.DayResult.SUCCESS -> tokens.success to "✓"
+                WakeStats.DayResult.EMERGENCY -> tokens.accent to "E"
+                WakeStats.DayResult.MISSED -> tokens.destructive to "×"
+                WakeStats.DayResult.NO_ALARM -> tokens.well to "·"
             }
             Box(
                 modifier = Modifier
-                    .size(26.dp)
+                    .size(28.dp)
                     .clip(CircleShape)
-                    .background(color.copy(alpha = if (r == WakeStats.DayResult.NO_ALARM) 1f else 0.25f)),
+                    .background(
+                        if (r == WakeStats.DayResult.NO_ALARM) {
+                            tokens.well
+                        } else {
+                            color.copy(alpha = 0.20f)
+                        },
+                    )
+                    .border(
+                        width = 0.75.dp,
+                        color = if (r == WakeStats.DayResult.NO_ALARM) {
+                            tokens.cardBorderColor.copy(alpha = 0.14f)
+                        } else {
+                            color.copy(alpha = 0.45f)
+                        },
+                        shape = CircleShape,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     letter,
                     color = if (r == WakeStats.DayResult.NO_ALARM) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        tokens.textMuted
                     } else {
                         color
                     },

@@ -9,19 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +36,13 @@ import com.powerclock.alarm.data.prefs.SettingsRepository
 import com.powerclock.alarm.data.repo.AlarmRepository
 import com.powerclock.alarm.data.repo.HistoryRepository
 import com.powerclock.alarm.ui.components.PowerCard
+import com.powerclock.alarm.ui.glass.GlassAlertDialog
+import com.powerclock.alarm.ui.glass.GlassButton
+import com.powerclock.alarm.ui.glass.GlassDialogActionButton
+import com.powerclock.alarm.ui.glass.GlassDialogActionVariant
+import com.powerclock.alarm.ui.glass.GlassIconButton
+import com.powerclock.alarm.ui.glass.GlassOutlinedButton
+import com.powerclock.alarm.ui.glass.LocalGlassTokens
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -123,9 +125,10 @@ fun PrivacyScreen(
     ) {
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
+            GlassIconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
+            Spacer(Modifier.width(10.dp))
             Text("Privacy & local data", style = MaterialTheme.typography.headlineSmall)
         }
         Spacer(Modifier.height(8.dp))
@@ -152,7 +155,7 @@ fun PrivacyScreen(
         }
         Spacer(Modifier.height(16.dp))
 
-        OutlinedButton(
+        GlassOutlinedButton(
             onClick = {
                 viewModel.exportCsv { csv ->
                     pendingCsv = csv
@@ -168,17 +171,15 @@ fun PrivacyScreen(
         ) { Text("Export wake history (CSV)") }
         Spacer(Modifier.height(8.dp))
 
-        OutlinedButton(onClick = viewModel::resetHistory, modifier = Modifier.fillMaxWidth()) {
+        GlassOutlinedButton(onClick = viewModel::resetHistory, modifier = Modifier.fillMaxWidth()) {
             Text("Reset wake history")
         }
         Spacer(Modifier.height(8.dp))
 
-        Button(
+        val tokens = LocalGlassTokens.current
+        GlassButton(
             onClick = { confirmDelete = true },
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.error,
-                contentColor = MaterialTheme.colorScheme.onError,
-            ),
+            tintColor = tokens.destructive,
             modifier = Modifier.fillMaxWidth(),
         ) { Text("Delete ALL data") }
 
@@ -190,20 +191,26 @@ fun PrivacyScreen(
     }
 
     if (confirmDelete) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text("Delete everything?") },
             text = {
                 Text("Alarms, history, settings, the QR card id, and any private music copies will be permanently removed from this device. This cannot be undone.")
             },
             confirmButton = {
-                TextButton(onClick = {
-                    confirmDelete = false
-                    viewModel.deleteEverything()
-                }) { Text("Delete all", color = MaterialTheme.colorScheme.error) }
+                GlassDialogActionButton(
+                    onClick = {
+                        confirmDelete = false
+                        viewModel.deleteEverything()
+                    },
+                    variant = GlassDialogActionVariant.DESTRUCTIVE,
+                ) { Text("Delete all") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text("Cancel") }
+                GlassDialogActionButton(
+                    onClick = { confirmDelete = false },
+                    variant = GlassDialogActionVariant.QUIET,
+                ) { Text("Cancel") }
             },
         )
     }

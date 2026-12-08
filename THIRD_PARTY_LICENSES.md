@@ -16,6 +16,7 @@ below.
 | ZXing ("Zebra Crossing") core | ZXing authors | Apache License 2.0 |
 | Sora typeface (`res/font/sora_*.ttf`) | Jonathan Barnabé / Sora Project Authors | SIL Open Font License 1.1 |
 | Inter typeface (`res/font/inter_*.ttf`) | The Inter Project Authors | SIL Open Font License 1.1 |
+| Liquid Glass UI shader, optics & spring physics (`bilalgursen/liquid-glass`) | Bilal Abdullah Gürşen | MIT License |
 | JUnit 4 (tests only) | JUnit contributors | Eclipse Public License 1.0 |
 | Google Truth (tests only) | Google LLC | Apache License 2.0 |
 
@@ -58,6 +59,32 @@ official MediaPipe model repository:
 `https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task`
 and is redistributed under Apache License 2.0 in accordance with its model
 card.
+
+## MIT License (Liquid Glass UI port)
+
+Portions of the Liquid Glass shader math, optical constants, color tokens, and
+spring physics in `ui/glass/` are ported to Kotlin/Compose/AGSL from
+<https://github.com/bilalgursen/liquid-glass>:
+
+> Copyright (c) Bilal Abdullah Gürşen
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
 
 ## Original first-party assets
 

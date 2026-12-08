@@ -8,14 +8,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +33,9 @@ import com.powerclock.alarm.domain.model.Alarm
 import com.powerclock.alarm.ui.components.PowerCard
 import com.powerclock.alarm.ui.components.TimeFormat
 import com.powerclock.alarm.ui.editor.ToggleRow
+import com.powerclock.alarm.ui.glass.GlassButton
+import com.powerclock.alarm.ui.glass.GlassFilterChip
+import com.powerclock.alarm.ui.glass.GlassIconButton
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -137,9 +138,10 @@ fun EarlyRiseScreen(
     ) {
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
+            GlassIconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
+            Spacer(Modifier.width(10.dp))
             Text("Early Rise Plan", style = MaterialTheme.typography.headlineSmall)
         }
         Text(
@@ -159,7 +161,7 @@ fun EarlyRiseScreen(
                     Text("Step size", style = MaterialTheme.typography.titleSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(5, 10, 15).forEach { step ->
-                            FilterChip(
+                            GlassFilterChip(
                                 selected = settings.earlyRiseStepMinutes == step,
                                 onClick = { viewModel.update { it.copy(earlyRiseStepMinutes = step) } },
                                 label = { Text("$step min") },
@@ -170,7 +172,7 @@ fun EarlyRiseScreen(
                     Text("Every", style = MaterialTheme.typography.titleSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(2, 3, 5, 7).forEach { days ->
-                            FilterChip(
+                            GlassFilterChip(
                                 selected = settings.earlyRiseEveryDays == days,
                                 onClick = { viewModel.update { it.copy(earlyRiseEveryDays = days) } },
                                 label = { Text("$days days") },
@@ -203,7 +205,7 @@ fun EarlyRiseScreen(
                         style = MaterialTheme.typography.headlineSmall,
                     )
                     Spacer(Modifier.height(12.dp))
-                    Button(onClick = viewModel::applyProposal, modifier = Modifier.fillMaxWidth()) {
+                    GlassButton(onClick = viewModel::applyProposal, modifier = Modifier.fillMaxWidth()) {
                         Text("Yes, move it ${settings.earlyRiseStepMinutes} minutes earlier")
                     }
                     Spacer(Modifier.height(4.dp))

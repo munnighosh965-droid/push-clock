@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
@@ -17,11 +18,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,6 +54,8 @@ import com.powerclock.alarm.ui.components.TimeFormat
 import com.powerclock.alarm.ui.components.WeekDots
 import com.powerclock.alarm.ui.components.Wordmark
 import com.powerclock.alarm.ui.components.rememberReducedMotion
+import com.powerclock.alarm.ui.glass.GlassButton
+import com.powerclock.alarm.ui.glass.GlassSwitch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
@@ -208,9 +210,10 @@ fun HomeScreen(
                                     )
                                 }
                             }
-                            Switch(
+                            GlassSwitch(
                                 checked = next.enabled,
                                 onCheckedChange = { viewModel.toggleAlarm(next, it) },
+                                reduceMotion = reduceMotion,
                                 modifier = Modifier.semantics {
                                     contentDescription = "Quick toggle for next alarm"
                                 },
@@ -231,8 +234,9 @@ fun HomeScreen(
         Spacer(Modifier.height(16.dp))
 
         RevealOnAppear(reduceMotion = reduceMotion, delayMillis = 260) {
-            Button(
+            GlassButton(
                 onClick = onCreateAlarm,
+                reduceMotion = reduceMotion,
                 modifier = Modifier
                     .fillMaxWidth()
                     .sizeIn(minHeight = 56.dp),
@@ -306,11 +310,11 @@ fun HomeScreen(
         }
 
         if (state.alarms.isNotEmpty()) {
-            androidx.compose.material3.TextButton(onClick = onOpenAlarms) {
+            TextButton(onClick = onOpenAlarms) {
                 Text("See all ${state.alarms.size} alarms")
             }
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.navigationBarsPadding().height(104.dp))
     }
 }
 

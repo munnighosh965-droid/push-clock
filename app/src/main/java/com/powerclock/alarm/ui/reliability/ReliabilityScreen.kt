@@ -19,14 +19,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +41,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.powerclock.alarm.ui.components.PowerCard
+import com.powerclock.alarm.ui.glass.GlassIconButton
+import com.powerclock.alarm.ui.glass.GlassOutlinedButton
 import com.powerclock.alarm.ui.theme.Inter
 
 private data class Check(
@@ -86,9 +87,10 @@ fun ReliabilityScreen(onBack: () -> Unit) {
     ) {
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
+            GlassIconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
+            Spacer(Modifier.width(10.dp))
             Text("Alarm Reliability Check", style = MaterialTheme.typography.headlineSmall)
         }
         Spacer(Modifier.height(8.dp))
@@ -141,7 +143,7 @@ fun ReliabilityScreen(onBack: () -> Unit) {
                     )
                     if (!check.ok && check.action != null) {
                         Spacer(Modifier.height(8.dp))
-                        OutlinedButton(onClick = check.action) {
+                        GlassOutlinedButton(onClick = check.action) {
                             Text(check.actionLabel ?: "Fix")
                         }
                     }

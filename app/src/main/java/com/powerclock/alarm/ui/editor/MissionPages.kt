@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -21,13 +22,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +44,11 @@ import com.powerclock.alarm.domain.model.MissionType
 import com.powerclock.alarm.domain.model.Sensitivity
 import com.powerclock.alarm.ui.components.PowerCard
 import com.powerclock.alarm.ui.components.SectionTitle
+import com.powerclock.alarm.ui.glass.GlassButton
+import com.powerclock.alarm.ui.glass.GlassFilterChip
+import com.powerclock.alarm.ui.glass.GlassIconButton
+import com.powerclock.alarm.ui.glass.GlassOutlinedButton
+import com.powerclock.alarm.ui.glass.GlassSlider
 import com.powerclock.alarm.ui.home.missionShortName
 import com.powerclock.alarm.ui.workout.WorkoutLiveView
 
@@ -93,9 +95,10 @@ internal fun MissionLibraryPage(
     ) {
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
+            GlassIconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
+            Spacer(Modifier.width(10.dp))
             Text("Mission library", style = MaterialTheme.typography.headlineSmall)
         }
         if (cannotExercise) {
@@ -194,9 +197,10 @@ internal fun MissionConfigPage(
     ) {
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
+            GlassIconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
+            Spacer(Modifier.width(10.dp))
             Text(missionShortName(type.name), style = MaterialTheme.typography.headlineSmall)
         }
         Text(
@@ -217,7 +221,7 @@ internal fun MissionConfigPage(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(8.dp))
-                    Button(onClick = { cameraLauncher.launch(Manifest.permission.CAMERA) }) {
+                    GlassButton(onClick = { cameraLauncher.launch(Manifest.permission.CAMERA) }) {
                         Text("Allow camera")
                     }
                 }
@@ -251,7 +255,7 @@ internal fun MissionConfigPage(
                 },
             )
             Text("$target", style = MaterialTheme.typography.headlineMedium)
-            Slider(
+            GlassSlider(
                 value = target.toFloat(),
                 onValueChange = { target = it.toInt().coerceIn(minTarget, maxTarget) },
                 valueRange = minTarget.toFloat()..maxTarget.toFloat(),
@@ -271,7 +275,7 @@ internal fun MissionConfigPage(
             SectionTitle("Difficulty")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(1 to "Easy", 2 to "Medium", 3 to "Hard").forEach { (level, name) ->
-                    FilterChip(
+                    GlassFilterChip(
                         selected = difficulty == level,
                         onClick = { difficulty = level },
                         label = { Text(name) },
@@ -285,7 +289,7 @@ internal fun MissionConfigPage(
             SectionTitle("Detection sensitivity")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Sensitivity.entries.forEach { s ->
-                    FilterChip(
+                    GlassFilterChip(
                         selected = sensitivity == s.name,
                         onClick = { sensitivity = s.name },
                         label = {
@@ -306,7 +310,7 @@ internal fun MissionConfigPage(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(16.dp))
-            OutlinedButton(
+            GlassOutlinedButton(
                 onClick = {
                     onTest(
                         MissionConfig(
@@ -320,7 +324,7 @@ internal fun MissionConfigPage(
             Spacer(Modifier.height(8.dp))
         }
 
-        Button(
+        GlassButton(
             onClick = {
                 onConfirm(MissionConfig(type, target, difficulty, Sensitivity.valueOf(sensitivity)))
             },
@@ -398,7 +402,7 @@ internal fun MissionStackEditor(
             }
         }
         Spacer(Modifier.height(4.dp))
-        OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) {
+        GlassOutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) {
             Text("Add mission")
         }
     }
@@ -436,9 +440,10 @@ internal fun WorkoutTestPage(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
         ) {
-            IconButton(onClick = onBack) {
+            GlassIconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
+            Spacer(Modifier.width(10.dp))
             Text("Test: ${missionShortName(config.type.name)}", style = MaterialTheme.typography.headlineSmall)
         }
         val error = cameraError
@@ -463,11 +468,11 @@ internal fun WorkoutTestPage(
                 )
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = {
+                    GlassButton(onClick = {
                         cameraError = null
                         retryKey++
                     }) { Text("Try again") }
-                    OutlinedButton(onClick = onBack) { Text("Back") }
+                    GlassOutlinedButton(onClick = onBack) { Text("Back") }
                 }
             }
         } else if (cameraGranted) {
@@ -488,7 +493,7 @@ internal fun WorkoutTestPage(
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Spacer(Modifier.height(16.dp))
-                Button(onClick = { launcher.launch(Manifest.permission.CAMERA) }) {
+                GlassButton(onClick = { launcher.launch(Manifest.permission.CAMERA) }) {
                     Text("Allow camera")
                 }
             }

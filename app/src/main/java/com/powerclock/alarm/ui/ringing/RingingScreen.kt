@@ -20,10 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,6 +43,12 @@ import com.powerclock.alarm.domain.model.MissionType
 import com.powerclock.alarm.ui.components.ProgressRing
 import com.powerclock.alarm.ui.components.TimeFormat
 import com.powerclock.alarm.ui.components.rememberReducedMotion
+import com.powerclock.alarm.ui.glass.GlassAlertDialog
+import com.powerclock.alarm.ui.glass.GlassBadge
+import com.powerclock.alarm.ui.glass.GlassButton
+import com.powerclock.alarm.ui.glass.GlassDialogActionButton
+import com.powerclock.alarm.ui.glass.GlassDialogActionVariant
+import com.powerclock.alarm.ui.glass.GlassOutlinedButton
 import com.powerclock.alarm.ui.home.missionShortName
 import com.powerclock.alarm.ui.theme.Inter
 import com.powerclock.alarm.ui.workout.WorkoutLiveView
@@ -146,12 +149,11 @@ private fun RingingFace(
     ) {
         Spacer(Modifier.height(24.dp))
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                "WAKE UP",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            GlassBadge {
+                Text("WAKE UP")
+            }
             if (label.isNotBlank()) {
+                Spacer(Modifier.height(10.dp))
                 Text(
                     label,
                     style = MaterialTheme.typography.titleLarge,
@@ -160,6 +162,7 @@ private fun RingingFace(
                 )
             }
             if (queuedCount > 0) {
+                Spacer(Modifier.height(6.dp))
                 Text(
                     "$queuedCount more alarm(s) waiting",
                     style = MaterialTheme.typography.bodyMedium,
@@ -180,8 +183,9 @@ private fun RingingFace(
         }
 
         Column(modifier = Modifier.fillMaxWidth()) {
-            Button(
+            GlassButton(
                 onClick = onStart,
+                reduceMotion = reduceMotion,
                 modifier = Modifier
                     .fillMaxWidth()
                     .sizeIn(minHeight = 64.dp),
@@ -251,7 +255,7 @@ private fun MissionHost(viewModel: RingingViewModel) {
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
-            OutlinedButton(onClick = { helpOpen = true }) { Text("Help") }
+            GlassOutlinedButton(onClick = { helpOpen = true }) { Text("Help") }
         }
 
         val content: @Composable () -> Unit = {
@@ -297,7 +301,7 @@ private fun MissionHost(viewModel: RingingViewModel) {
     }
 
     if (helpOpen) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { helpOpen = false },
             title = { Text("Mission not working?") },
             text = {
@@ -306,18 +310,22 @@ private fun MissionHost(viewModel: RingingViewModel) {
                         "The alarm can only be dismissed by completing a mission. " +
                             "If this one can't run right now, switch to a safe non-camera mission:",
                     )
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
+                    Spacer(Modifier.height(12.dp))
+                    GlassDialogActionButton(
                         onClick = {
                             helpOpen = false
                             viewModel.cannotSafelyExercise()
                         },
+                        variant = GlassDialogActionVariant.SOLID,
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("I cannot safely exercise — switch mission") }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { helpOpen = false }) { Text("Back to mission") }
+                GlassDialogActionButton(
+                    onClick = { helpOpen = false },
+                    variant = GlassDialogActionVariant.QUIET,
+                ) { Text("Back to mission") }
             },
         )
     }
@@ -349,9 +357,9 @@ private fun CameraPermissionWait(
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(24.dp))
-        Button(onClick = onAllow, modifier = Modifier.fillMaxWidth()) { Text("Allow camera") }
+        GlassButton(onClick = onAllow, modifier = Modifier.fillMaxWidth()) { Text("Allow camera") }
         Spacer(Modifier.height(8.dp))
-        OutlinedButton(onClick = onFallback, modifier = Modifier.fillMaxWidth()) {
+        GlassOutlinedButton(onClick = onFallback, modifier = Modifier.fillMaxWidth()) {
             Text("Use a non-camera mission instead")
         }
     }
@@ -437,8 +445,9 @@ private fun SuccessScreen(
             }
         }
         Spacer(Modifier.height(32.dp))
-        Button(
+        GlassButton(
             onClick = onClose,
+            reduceMotion = reduceMotion,
             modifier = Modifier
                 .fillMaxWidth()
                 .sizeIn(minHeight = 56.dp),

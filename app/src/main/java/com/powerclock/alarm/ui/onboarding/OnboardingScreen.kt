@@ -17,13 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,6 +43,10 @@ import com.powerclock.alarm.domain.model.MissionType
 import com.powerclock.alarm.ui.components.TimeFormat
 import com.powerclock.alarm.ui.components.Wordmark
 import com.powerclock.alarm.ui.editor.WeekdaySelector
+import com.powerclock.alarm.ui.glass.GlassButton
+import com.powerclock.alarm.ui.glass.GlassFilterChip
+import com.powerclock.alarm.ui.glass.GlassOutlinedButton
+import com.powerclock.alarm.ui.glass.GlassSlider
 import com.powerclock.alarm.ui.home.missionShortName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -116,14 +116,14 @@ fun OnboardingScreen(
         Spacer(Modifier.height(32.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             if (pageIndex > 0) {
-                OutlinedButton(
+                GlassOutlinedButton(
                     onClick = { pageIndex-- },
                     modifier = Modifier
                         .weight(1f)
                         .sizeIn(minHeight = 56.dp),
                 ) { Text("Back") }
             }
-            Button(
+            GlassButton(
                 onClick = {
                     if (pageIndex < PAGE_COUNT - 1) pageIndex++ else viewModel.complete(onDone)
                 },
@@ -218,7 +218,7 @@ private fun SchedulePage(draft: UserSettings, update: ((UserSettings) -> UserSet
 internal fun TimeSliderRow(label: String, minutes: Int, onChange: (Int) -> Unit) {
     Column(Modifier.padding(vertical = 4.dp)) {
         Text("$label  ${TimeFormat.minutesAsClock(minutes)}", style = MaterialTheme.typography.titleSmall)
-        Slider(
+        GlassSlider(
             value = minutes.toFloat(),
             onValueChange = { onChange((it.toInt() / 5) * 5) },
             valueRange = 0f..(24f * 60f - 5f),
@@ -233,7 +233,7 @@ private fun SleepProfilePage(draft: UserSettings, update: ((UserSettings) -> Use
         Spacer(Modifier.height(16.dp))
 
         Text("Typical snoozes per morning: ${draft.typicalSnoozes}", style = MaterialTheme.typography.titleSmall)
-        Slider(
+        GlassSlider(
             value = draft.typicalSnoozes.toFloat(),
             onValueChange = { v -> update { it.copy(typicalSnoozes = v.toInt().coerceIn(0, 10)) } },
             valueRange = 0f..10f,
@@ -244,7 +244,7 @@ private fun SleepProfilePage(draft: UserSettings, update: ((UserSettings) -> Use
         Text("Sleeper type", style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SleeperType.entries.forEach { type ->
-                FilterChip(
+                GlassFilterChip(
                     selected = draft.sleeperType == type,
                     onClick = { update { it.copy(sleeperType = type) } },
                     label = { Text(type.name.lowercase().replaceFirstChar(Char::uppercase)) },
@@ -254,7 +254,7 @@ private fun SleepProfilePage(draft: UserSettings, update: ((UserSettings) -> Use
         Spacer(Modifier.height(8.dp))
 
         Text("Preferred sound intensity: ${draft.soundIntensity}%", style = MaterialTheme.typography.titleSmall)
-        Slider(
+        GlassSlider(
             value = draft.soundIntensity.toFloat(),
             onValueChange = { v -> update { it.copy(soundIntensity = v.toInt().coerceIn(20, 100)) } },
             valueRange = 20f..100f,
@@ -263,12 +263,12 @@ private fun SleepProfilePage(draft: UserSettings, update: ((UserSettings) -> Use
 
         Text("Gradual early-wake program", style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
+            GlassFilterChip(
                 selected = draft.earlyRiseEnabled,
                 onClick = { update { it.copy(earlyRiseEnabled = true) } },
                 label = { Text("Yes, ease me earlier") },
             )
-            FilterChip(
+            GlassFilterChip(
                 selected = !draft.earlyRiseEnabled,
                 onClick = { update { it.copy(earlyRiseEnabled = false) } },
                 label = { Text("Not now") },
@@ -288,12 +288,12 @@ private fun SafetyPage(draft: UserSettings, update: ((UserSettings) -> UserSetti
         )
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
+            GlassFilterChip(
                 selected = draft.cannotExercise,
                 onClick = { update { it.copy(cannotExercise = true) } },
                 label = { Text("Yes — skip workouts") },
             )
-            FilterChip(
+            GlassFilterChip(
                 selected = !draft.cannotExercise,
                 onClick = { update { it.copy(cannotExercise = false) } },
                 label = { Text("No — workouts are fine") },
@@ -303,7 +303,7 @@ private fun SafetyPage(draft: UserSettings, update: ((UserSettings) -> UserSetti
         Text("Fitness comfort level", style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FitnessLevel.entries.forEach { level ->
-                FilterChip(
+                GlassFilterChip(
                     selected = draft.fitnessLevel == level,
                     onClick = { update { it.copy(fitnessLevel = level) } },
                     label = { Text(level.name.lowercase().replaceFirstChar(Char::uppercase)) },
@@ -339,7 +339,7 @@ private fun MissionPrefsPage(draft: UserSettings, update: ((UserSettings) -> Use
         types.chunked(2).forEach { rowTypes ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 rowTypes.forEach { type ->
-                    FilterChip(
+                    GlassFilterChip(
                         selected = type.name in selected,
                         onClick = {
                             val next = if (type.name in selected) selected - type.name else selected + type.name
@@ -398,7 +398,7 @@ private fun PermissionsPage(viewModel: OnboardingViewModel) {
         )
         if (!notifGranted && Build.VERSION.SDK_INT >= 33) {
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = { launcher.launch(Manifest.permission.POST_NOTIFICATIONS) }) {
+            GlassOutlinedButton(onClick = { launcher.launch(Manifest.permission.POST_NOTIFICATIONS) }) {
                 Text("Allow notifications")
             }
         }
@@ -412,7 +412,7 @@ private fun PermissionsPage(viewModel: OnboardingViewModel) {
         )
         if (!exactOk && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = {
+            GlassOutlinedButton(onClick = {
                 try {
                     context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM))
                 } catch (_: Exception) {
@@ -437,7 +437,7 @@ private fun PermissionsPage(viewModel: OnboardingViewModel) {
         )
         if (!fullScreenOk && Build.VERSION.SDK_INT >= 34) {
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = {
+            GlassOutlinedButton(onClick = {
                 try {
                     context.startActivity(
                         Intent(
@@ -458,7 +458,7 @@ private fun PermissionsPage(viewModel: OnboardingViewModel) {
         )
         if (!cameraGranted) {
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = { cameraLauncher.launch(Manifest.permission.CAMERA) }) {
+            GlassOutlinedButton(onClick = { cameraLauncher.launch(Manifest.permission.CAMERA) }) {
                 Text("Allow camera")
             }
         }

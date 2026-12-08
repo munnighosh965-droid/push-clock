@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -40,7 +39,9 @@ import com.powerclock.alarm.camera.QrAnalyzer
 import com.powerclock.alarm.camera.cameraProvider
 import com.powerclock.alarm.domain.missions.FallbackSelector
 import com.powerclock.alarm.domain.model.MissionConfig
+import com.powerclock.alarm.ui.components.PowerCard
 import com.powerclock.alarm.ui.components.ProgressRing
+import com.powerclock.alarm.ui.glass.GlassOutlinedButton
 import java.util.concurrent.Executors
 import kotlin.math.sqrt
 
@@ -179,26 +180,27 @@ fun QrMissionScreen(
 
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
-        Column(
+        PowerCard(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                if (scannedWrong) {
-                    "That's a different code — find your Power Clock card."
-                } else {
-                    "Point the camera at your Power Clock QR card."
-                },
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = {
-                onCameraFailed(FallbackSelector.FailureReason.CAMERA_UNAVAILABLE)
-            }) { Text("Camera isn't working — use fallback") }
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    if (scannedWrong) {
+                        "That's a different code — find your Power Clock card."
+                    } else {
+                        "Point the camera at your Power Clock QR card."
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(10.dp))
+                GlassOutlinedButton(onClick = {
+                    onCameraFailed(FallbackSelector.FailureReason.CAMERA_UNAVAILABLE)
+                }) { Text("Camera isn't working — use fallback") }
+            }
         }
     }
 }

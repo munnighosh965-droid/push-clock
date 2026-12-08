@@ -16,18 +16,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -40,6 +38,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.powerclock.alarm.domain.audio.SoundCatalog
 import com.powerclock.alarm.ui.components.PowerCard
+import com.powerclock.alarm.ui.glass.GlassButton
+import com.powerclock.alarm.ui.glass.GlassIconButton
+import com.powerclock.alarm.ui.glass.GlassOutlinedButton
+import com.powerclock.alarm.ui.glass.GlassSlider
 
 /**
  * Launcher for Android's own ringtone picker, so any alarm sound already on
@@ -95,9 +97,10 @@ internal fun SoundLibraryPage(
     ) {
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
+            GlassIconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
+            Spacer(Modifier.width(10.dp))
             Text("Alarm sounds", style = MaterialTheme.typography.headlineSmall)
         }
         Text(
@@ -181,7 +184,7 @@ internal fun SoundLibraryPage(
             }
         }
         Spacer(Modifier.height(8.dp))
-        OutlinedButton(onClick = viewModel::stopPreview, modifier = Modifier.fillMaxWidth()) {
+        GlassOutlinedButton(onClick = viewModel::stopPreview, modifier = Modifier.fillMaxWidth()) {
             Text("Stop preview")
         }
         Spacer(Modifier.height(32.dp))
@@ -211,9 +214,10 @@ internal fun CustomMusicPage(
     ) {
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
+            GlassIconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
+            Spacer(Modifier.width(10.dp))
             Text("My music", style = MaterialTheme.typography.headlineSmall)
         }
         Text(
@@ -255,7 +259,7 @@ internal fun CustomMusicPage(
                         "Start playback at ${formatDuration((startFraction * track.durationMs).toLong())}",
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    Slider(
+                    GlassSlider(
                         value = startFraction,
                         onValueChange = { startFraction = it.coerceIn(0f, 0.95f) },
                         onValueChangeFinished = {
@@ -263,20 +267,20 @@ internal fun CustomMusicPage(
                         },
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = viewModel::previewCustom, modifier = Modifier.weight(1f)) {
+                        GlassOutlinedButton(onClick = viewModel::previewCustom, modifier = Modifier.weight(1f)) {
                             Text("Preview")
                         }
-                        OutlinedButton(onClick = viewModel::stopPreview, modifier = Modifier.weight(1f)) {
+                        GlassOutlinedButton(onClick = viewModel::stopPreview, modifier = Modifier.weight(1f)) {
                             Text("Pause")
                         }
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
+                        GlassOutlinedButton(
                             onClick = { picker.launch(arrayOf("audio/*")) },
                             modifier = Modifier.weight(1f),
                         ) { Text("Replace") }
-                        OutlinedButton(
+                        GlassOutlinedButton(
                             onClick = viewModel::removeCustomTrack,
                             modifier = Modifier.weight(1f),
                         ) { Text("Remove") }
@@ -289,7 +293,7 @@ internal fun CustomMusicPage(
                             color = MaterialTheme.colorScheme.primary,
                         )
                     } else {
-                        Button(
+                        GlassButton(
                             onClick = viewModel::copyTrackForReliability,
                             enabled = !state.copyingTrack,
                             modifier = Modifier.fillMaxWidth(),
@@ -308,7 +312,7 @@ internal fun CustomMusicPage(
                 }
             }
         } else {
-            Button(
+            GlassButton(
                 onClick = { picker.launch(arrayOf("audio/*")) },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Choose a track") }
@@ -318,7 +322,7 @@ internal fun CustomMusicPage(
             }
         }
         Spacer(Modifier.height(12.dp))
-        OutlinedButton(onClick = pickDeviceSound, modifier = Modifier.fillMaxWidth()) {
+        GlassOutlinedButton(onClick = pickDeviceSound, modifier = Modifier.fillMaxWidth()) {
             Text("Or pick a sound already on this device")
         }
         Spacer(Modifier.height(12.dp))

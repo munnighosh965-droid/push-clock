@@ -1,6 +1,7 @@
 package com.powerclock.alarm.ui.ringing
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -35,7 +35,8 @@ import com.powerclock.alarm.domain.missions.MathProblemGenerator
 import com.powerclock.alarm.domain.missions.MemorySequenceGenerator
 import com.powerclock.alarm.domain.missions.PhraseBank
 import com.powerclock.alarm.domain.model.MissionConfig
-import com.powerclock.alarm.ui.theme.Champagne
+import com.powerclock.alarm.ui.glass.GlassButton
+import com.powerclock.alarm.ui.glass.LocalGlassTokens
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
@@ -85,7 +86,7 @@ fun MathMissionScreen(config: MissionConfig, onComplete: () -> Unit) {
             )
         }
         Spacer(Modifier.height(16.dp))
-        Button(
+        GlassButton(
             onClick = {
                 if (input.toIntOrNull() == problem.answer) {
                     solved++
@@ -150,6 +151,7 @@ fun MemoryMissionScreen(config: MissionConfig, onComplete: () -> Unit) {
             style = MaterialTheme.typography.titleLarge,
         )
         Spacer(Modifier.height(24.dp))
+        val tokens = LocalGlassTokens.current
         for (row in 0..2) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (col in 0..2) {
@@ -159,9 +161,14 @@ fun MemoryMissionScreen(config: MissionConfig, onComplete: () -> Unit) {
                         modifier = Modifier
                             .weight(1f)
                             .aspectRatio(1f)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(18.dp))
                             .background(
-                                if (lit) Champagne else MaterialTheme.colorScheme.surfaceVariant,
+                                if (lit) tokens.accent else tokens.cardTint.copy(alpha = tokens.cardTintAlpha),
+                            )
+                            .border(
+                                width = 1.dp,
+                                color = if (lit) tokens.accent else tokens.cardBorderColor.copy(alpha = 0.25f),
+                                shape = RoundedCornerShape(18.dp),
                             )
                             .clickable(enabled = showingDone && !failed) {
                                 if (sequence[progress] == idx) {
@@ -219,7 +226,7 @@ fun TypingMissionScreen(config: MissionConfig, onComplete: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(16.dp))
-        Button(
+        GlassButton(
             onClick = {
                 if (PhraseBank.matches(phrase, input)) {
                     done++

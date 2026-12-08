@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -42,8 +41,11 @@ import com.powerclock.alarm.domain.pose.PoseHint
 import com.powerclock.alarm.domain.pose.PoseSample
 import com.powerclock.alarm.domain.pose.RepCounter
 import com.powerclock.alarm.camera.PoseCameraPreview
-import com.powerclock.alarm.ui.theme.Champagne
-import com.powerclock.alarm.ui.theme.Platinum
+import com.powerclock.alarm.ui.glass.GlassCard
+import com.powerclock.alarm.ui.glass.GlassOutlinedButton
+import com.powerclock.alarm.ui.theme.GlassAccent
+import com.powerclock.alarm.ui.theme.GlassSky
+import com.powerclock.alarm.ui.theme.GlassSuccessDark
 import java.util.Locale
 
 private val SKELETON_EDGES = listOf(
@@ -140,33 +142,32 @@ fun WorkoutLiveView(
             modifier = Modifier.fillMaxSize(),
         )
 
-        Column(
+        GlassCard(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(16.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(Color.Black.copy(alpha = 0.55f))
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .padding(16.dp),
+            tintAlpha = 0.55f,
         ) {
-            Text(
-                "$reps / ${config.target}",
-                style = MaterialTheme.typography.displayMedium,
-                color = Champagne,
-            )
-            Text(
-                "${(config.target - reps).coerceAtLeast(0)} to go",
-                style = MaterialTheme.typography.titleSmall,
-                color = Color.White,
-            )
-            LinearProgressIndicator(
-                progress = { phaseProgress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-                color = Platinum,
-                trackColor = Color.White.copy(alpha = 0.2f),
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    "$reps / ${config.target}",
+                    style = MaterialTheme.typography.displayMedium,
+                    color = GlassAccent,
+                )
+                Text(
+                    "${(config.target - reps).coerceAtLeast(0)} to go",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = Color.White,
+                )
+                LinearProgressIndicator(
+                    progress = { phaseProgress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    color = GlassSky,
+                    trackColor = Color.White.copy(alpha = 0.2f),
+                )
+            }
         }
 
         val hintText = when {
@@ -177,16 +178,20 @@ fun WorkoutLiveView(
             else -> ""
         }
         if (hintText.isNotEmpty()) {
-            Text(
-                hintText,
-                style = MaterialTheme.typography.titleMedium,
-                color = Color.White,
+            Box(
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color.Black.copy(alpha = 0.6f))
+                    .padding(horizontal = 24.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Color(0xFF17181C).copy(alpha = 0.72f))
                     .padding(horizontal = 16.dp, vertical = 10.dp),
-            )
+            ) {
+                Text(
+                    hintText,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Color.White,
+                )
+            }
         }
 
         Column(
@@ -197,18 +202,18 @@ fun WorkoutLiveView(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(
+                GlassOutlinedButton(
                     onClick = { useFrontCamera = !useFrontCamera },
                     modifier = Modifier.weight(1f),
                 ) { Text(if (useFrontCamera) "Use rear camera" else "Use front camera") }
                 if (testMode) {
-                    OutlinedButton(onClick = onComplete, modifier = Modifier.weight(1f)) {
+                    GlassOutlinedButton(onClick = onComplete, modifier = Modifier.weight(1f)) {
                         Text("End test")
                     }
                 }
             }
             if (!testMode && onCannotSafelyExercise != null) {
-                OutlinedButton(
+                GlassOutlinedButton(
                     onClick = onCannotSafelyExercise,
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("I cannot safely exercise") }
@@ -238,7 +243,7 @@ private fun SkeletonOverlay(
             val pb = s[b] ?: continue
             if (pa.visibility < 0.4f || pb.visibility < 0.4f) continue
             drawLine(
-                color = Champagne.copy(alpha = 0.8f),
+                color = GlassSuccessDark.copy(alpha = 0.85f),
                 start = mapPoint(pa),
                 end = mapPoint(pb),
                 strokeWidth = 6f,
@@ -247,7 +252,7 @@ private fun SkeletonOverlay(
         }
         for (p in s.points.values) {
             if (p.visibility < 0.4f) continue
-            drawCircle(color = Platinum, radius = 9f, center = mapPoint(p))
+            drawCircle(color = GlassAccent, radius = 9f, center = mapPoint(p))
         }
     }
 }

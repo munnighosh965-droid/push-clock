@@ -6,11 +6,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,6 +30,7 @@ import com.powerclock.alarm.ui.components.PowerCard
 import com.powerclock.alarm.ui.components.ProgressRing
 import com.powerclock.alarm.ui.components.SectionTitle
 import com.powerclock.alarm.ui.components.WeekDots
+import com.powerclock.alarm.ui.glass.GlassOutlinedButton
 import com.powerclock.alarm.ui.theme.Inter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -181,7 +182,7 @@ fun ProgressScreen(
         }
 
         item {
-            OutlinedButton(onClick = onOpenEarlyRise, modifier = Modifier.fillMaxWidth()) {
+            GlassOutlinedButton(onClick = onOpenEarlyRise, modifier = Modifier.fillMaxWidth()) {
                 Text("Early Rise Plan")
             }
         }
@@ -230,7 +231,7 @@ fun ProgressScreen(
         items(state.events, key = { it.id }) { event ->
             HistoryRow(event)
         }
-        item { Spacer(Modifier.height(24.dp)) }
+        item { Spacer(Modifier.navigationBarsPadding().height(104.dp)) }
     }
 }
 

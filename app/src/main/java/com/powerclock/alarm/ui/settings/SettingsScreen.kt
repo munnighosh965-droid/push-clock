@@ -6,15 +6,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,7 +31,12 @@ import com.powerclock.alarm.data.prefs.ThemeMode
 import com.powerclock.alarm.data.prefs.UserSettings
 import com.powerclock.alarm.ui.components.PowerCard
 import com.powerclock.alarm.ui.components.SectionTitle
+import com.powerclock.alarm.ui.components.rememberReducedMotion
 import com.powerclock.alarm.ui.editor.ToggleRow
+import com.powerclock.alarm.ui.glass.GlassButton
+import com.powerclock.alarm.ui.glass.GlassFilterChip
+import com.powerclock.alarm.ui.glass.GlassOutlinedButton
+import com.powerclock.alarm.ui.glass.GlassSlider
 import com.powerclock.alarm.ui.onboarding.TimeSliderRow
 import com.powerclock.alarm.widget.PowerClockIconWidgetProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -72,6 +74,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val reduceMotion = rememberReducedMotion(settings.reduceMotion)
     val context = LocalContext.current
 
     Column(
@@ -123,7 +126,7 @@ fun SettingsScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 var pinMessage by remember { mutableStateOf<String?>(null) }
-                Button(
+                GlassButton(
                     onClick = {
                         pinMessage = if (PowerClockIconWidgetProvider.requestPin(context)) {
                             null
@@ -132,6 +135,7 @@ fun SettingsScreen(
                                 "choose Widgets, and pick \"Power Clock icon\"."
                         }
                     },
+                    reduceMotion = reduceMotion,
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Add the live clock icon") }
                 pinMessage?.let {
@@ -152,9 +156,10 @@ fun SettingsScreen(
                 Text("Theme", style = MaterialTheme.typography.titleSmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ThemeMode.entries.forEach { mode ->
-                        FilterChip(
+                        GlassFilterChip(
                             selected = settings.themeMode == mode,
                             onClick = { viewModel.update { it.copy(themeMode = mode) } },
+                            reduceMotion = reduceMotion,
                             label = {
                                 Text(
                                     when (mode) {
@@ -197,13 +202,14 @@ fun SettingsScreen(
                     "Safety auto-silence after ${settings.autoSilenceMinutes} minutes",
                     style = MaterialTheme.typography.titleSmall,
                 )
-                Slider(
+                GlassSlider(
                     value = settings.autoSilenceMinutes.toFloat(),
                     onValueChange = { v ->
                         viewModel.update { it.copy(autoSilenceMinutes = v.toInt().coerceIn(5, 30)) }
                     },
                     valueRange = 5f..30f,
                     steps = 24,
+                    reduceMotion = reduceMotion,
                 )
                 Text(
                     "If a mission is never finished, the alarm stops itself and is recorded as missed — no endless ringing.",
@@ -215,23 +221,23 @@ fun SettingsScreen(
         Spacer(Modifier.height(12.dp))
 
         SectionTitle("More")
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onOpenReliability, modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            GlassOutlinedButton(onClick = onOpenReliability, reduceMotion = reduceMotion, modifier = Modifier.fillMaxWidth()) {
                 Text("Alarm Reliability Check")
             }
-            OutlinedButton(onClick = onOpenEarlyRise, modifier = Modifier.fillMaxWidth()) {
+            GlassOutlinedButton(onClick = onOpenEarlyRise, reduceMotion = reduceMotion, modifier = Modifier.fillMaxWidth()) {
                 Text("Early Rise Plan")
             }
-            OutlinedButton(onClick = onOpenQrCard, modifier = Modifier.fillMaxWidth()) {
+            GlassOutlinedButton(onClick = onOpenQrCard, reduceMotion = reduceMotion, modifier = Modifier.fillMaxWidth()) {
                 Text("Power Clock QR card")
             }
-            OutlinedButton(onClick = onOpenPrivacy, modifier = Modifier.fillMaxWidth()) {
+            GlassOutlinedButton(onClick = onOpenPrivacy, reduceMotion = reduceMotion, modifier = Modifier.fillMaxWidth()) {
                 Text("Privacy & local data")
             }
-            OutlinedButton(onClick = onOpenAbout, modifier = Modifier.fillMaxWidth()) {
+            GlassOutlinedButton(onClick = onOpenAbout, reduceMotion = reduceMotion, modifier = Modifier.fillMaxWidth()) {
                 Text("About & open-source licenses")
             }
         }
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.navigationBarsPadding().height(104.dp))
     }
 }

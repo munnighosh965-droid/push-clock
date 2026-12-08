@@ -18,16 +18,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
@@ -52,6 +46,12 @@ import com.powerclock.alarm.domain.model.MissionType
 import com.powerclock.alarm.ui.components.PowerCard
 import com.powerclock.alarm.ui.components.SectionTitle
 import com.powerclock.alarm.ui.components.TimeFormat
+import com.powerclock.alarm.ui.glass.GlassButton
+import com.powerclock.alarm.ui.glass.GlassFilterChip
+import com.powerclock.alarm.ui.glass.GlassIconButton
+import com.powerclock.alarm.ui.glass.GlassOutlinedButton
+import com.powerclock.alarm.ui.glass.GlassSlider
+import com.powerclock.alarm.ui.glass.GlassSwitch
 import com.powerclock.alarm.ui.home.missionShortName
 import java.time.DayOfWeek
 import java.time.format.TextStyle
@@ -195,9 +195,10 @@ private fun EditorMainPage(
     ) {
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose) {
+            GlassIconButton(onClick = onClose) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Close editor")
             }
+            Spacer(Modifier.width(10.dp))
             Text(
                 if (alarm.id == 0L) "New alarm" else "Edit alarm",
                 style = MaterialTheme.typography.headlineSmall,
@@ -253,7 +254,7 @@ private fun EditorMainPage(
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MissionType.SAFE_FALLBACKS.forEach { type ->
-                FilterChip(
+                GlassFilterChip(
                     selected = alarm.fallbackMissionType == type,
                     onClick = { viewModel.update { it.copy(fallbackMissionType = type) } },
                     label = { Text(missionShortName(type.name)) },
@@ -282,17 +283,17 @@ private fun EditorMainPage(
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onOpenSounds, modifier = Modifier.weight(1f)) {
+                    GlassOutlinedButton(onClick = onOpenSounds, modifier = Modifier.weight(1f)) {
                         Text("Sounds")
                     }
-                    OutlinedButton(onClick = onOpenCustomMusic, modifier = Modifier.weight(1f)) {
+                    GlassOutlinedButton(onClick = onOpenCustomMusic, modifier = Modifier.weight(1f)) {
                         Text("My music")
                     }
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Surprise me (random sound)", Modifier.weight(1f))
-                    Switch(
+                    GlassSwitch(
                         checked = alarm.randomSound,
                         onCheckedChange = { v -> viewModel.update { it.copy(randomSound = v) } },
                     )
@@ -305,7 +306,7 @@ private fun EditorMainPage(
         PowerCard(Modifier.fillMaxWidth()) {
             Column {
                 Text("Alarm volume: ${alarm.volumePercent}%")
-                Slider(
+                GlassSlider(
                     value = alarm.volumePercent.toFloat(),
                     onValueChange = { v -> viewModel.update { it.copy(volumePercent = v.toInt().coerceIn(0, 100)) } },
                     valueRange = 0f..100f,
@@ -322,7 +323,7 @@ private fun EditorMainPage(
                 if (alarm.vibrate) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(0 to "Pulse", 1 to "Knock", 2 to "Steady").forEach { (id, name) ->
-                            FilterChip(
+                            GlassFilterChip(
                                 selected = alarm.vibrationPatternId == id,
                                 onClick = { viewModel.update { it.copy(vibrationPatternId = id) } },
                                 label = { Text(name) },
@@ -351,7 +352,7 @@ private fun EditorMainPage(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(8.dp))
-                    OutlinedButton(onClick = {
+                    GlassOutlinedButton(onClick = {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                             try {
                                 context.startActivity(
@@ -366,7 +367,7 @@ private fun EditorMainPage(
             Spacer(Modifier.height(16.dp))
         }
 
-        Button(
+        GlassButton(
             onClick = viewModel::save,
             modifier = Modifier
                 .fillMaxWidth()
@@ -385,7 +386,7 @@ internal fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> U
             .padding(vertical = 4.dp),
     ) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Switch(checked = checked, onCheckedChange = onChange)
+        GlassSwitch(checked = checked, onCheckedChange = onChange)
     }
 }
 
@@ -396,7 +397,7 @@ fun WeekdaySelector(mask: Int, onMaskChange: (Int) -> Unit) {
             DayOfWeek.entries.forEach { day ->
                 val bit = 1 shl (day.value - 1)
                 val selected = mask and bit != 0
-                FilterChip(
+                GlassFilterChip(
                     selected = selected,
                     onClick = { onMaskChange(mask xor bit) },
                     label = { Text(day.getDisplayName(TextStyle.NARROW, Locale.US)) },
@@ -404,11 +405,11 @@ fun WeekdaySelector(mask: Int, onMaskChange: (Int) -> Unit) {
                 )
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { onMaskChange(0) }) { Text("Once") }
-            OutlinedButton(onClick = { onMaskChange(Alarm.WEEKDAYS) }) { Text("Weekdays") }
-            OutlinedButton(onClick = { onMaskChange(Alarm.EVERY_DAY) }) { Text("Every day") }
+            GlassOutlinedButton(onClick = { onMaskChange(0) }) { Text("Once") }
+            GlassOutlinedButton(onClick = { onMaskChange(Alarm.WEEKDAYS) }) { Text("Weekdays") }
+            GlassOutlinedButton(onClick = { onMaskChange(Alarm.EVERY_DAY) }) { Text("Every day") }
         }
         Text(
             if (mask == 0) "Rings once, then turns itself off." else "Repeats weekly on the selected days.",
